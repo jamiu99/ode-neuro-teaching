@@ -12,6 +12,7 @@ import ParamSlider from '../components/visualization/ParamSlider.vue'
 import ChartBlock from '../components/visualization/ChartBlock.vue'
 import ChatPanel from '../components/ai/ChatPanel.vue'
 import type { ChatMessage } from '../components/ai/ChatPanel.vue'
+import { useHashSync } from '../composables/useHashSync'
 
 const route = useRoute()
 const router = useRouter()
@@ -85,18 +86,50 @@ function reset() {
 // 当前激活的预设（用于 UI 高亮）
 const activePresetId = ref<string | null>(null)
 
-// 套用预设：在默认参数基础上应用预设指定的差异
-function applyPreset(presetId: string) {
+// 仅应用参数，不更新 activePresetId（供 hash 初始化使用）
+function applyPresetSilently(presetId: string) {
   const def = caseDef.value
   if (!def?.presets) return
   const preset = def.presets.find((p) => p.id === presetId)
   if (!preset) return
-  // 先按默认值铺底，再套用预设
   def.params.forEach((p) => { params[p.key] = preset.params[p.key] ?? p.default })
   def.initialValues.forEach((iv) => {
     initials[iv.key] = preset.initials?.[iv.key] ?? iv.default
   })
+}
+
+// 套用预设：在默认参数基础上应用预设指定的差异（用户点击徽章）
+function applyPreset(presetId: string) {
+  applyPresetSilently(presetId)
   activePresetId.value = presetId
+}
+
+// URL hash 双向同步
+const hashSync = useHashSync({
+  params,
+  initials,
+  getParamDefaults: () => {
+    const out: Record<string, number> = {}
+    caseDef.value?.params.forEach((p) => { out[p.key] = p.default })
+    return out
+  },
+  getInitialDefaults: () => {
+    const out: Record<string, number> = {}
+    caseDef.value?.initialValues.forEach((iv) => { out[iv.key] = iv.default })
+    return out
+  },
+  activePresetId,
+  applyPresetSilently,
+})
+
+// 分享按钮状态
+const shareCopied = ref(false)
+async function onShare() {
+  const ok = await hashSync.copyShareLink()
+  if (ok) {
+    shareCopied.value = true
+    setTimeout(() => { shareCopied.value = false }, 1500)
+  }
 }
 
 // 当用户手动拖滑块后，清掉 active preset（因为参数已经不再等于那个预设）
@@ -246,6 +279,14 @@ onUnmounted(() => window.removeEventListener('keydown', onKeydown))
                            text-text-muted hover:text-text-main hover:border-border-dark"
                   >
                     {{ showExtraParams ? '收起' : '更多参数' }}
+                  </button>
+                  <button
+                    @click="onShare"
+                    :title="'复制包含当前参数的分享链接'"
+                    class="ml-auto text-[10px] uppercase tracking-wider border border-border-light px-1.5 py-0.5
+                           text-text-muted hover:text-text-main hover:border-border-dark"
+                  >
+                    {{ shareCopied ? '已复制' : '分享链接' }}
                   </button>
                 </div>
 
