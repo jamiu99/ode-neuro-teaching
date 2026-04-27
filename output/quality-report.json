@@ -1,7 +1,10 @@
 {
-  "total": 8,
-  "generated": 8,
+  "model": "gpt-image-2",
+  "total": 1,
+  "generated": 1,
   "failed": 0,
   "failed_list": [],
-  "needs_review": []
+  "needs_review": [],
+  "started_at": "2026-04-27T18:41:47.381Z",
+  "finished_at": "2026-04-27T18:42:46.214Z"
 }
