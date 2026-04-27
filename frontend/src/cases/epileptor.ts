@@ -113,6 +113,15 @@ const epileptor: CaseDefinition = {
       xVar: 0, yVar: 2, zVar: 3,
       labels: ['x₁', 'z', 'x₂'],
     },
+    bifurcation: {
+      paramKey: 'x0',
+      paramRange: [-2.5, -1.2],
+      paramSteps: 80,
+      varIndex: 0,
+      varLabel: 'x₁ 局部极值',
+      tEnd: 3000,
+      dt: 0.2,
+    },
   },
 
   solveConfig: { tEnd: 5000, dt: 0.1 },

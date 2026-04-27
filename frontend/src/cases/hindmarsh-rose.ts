@@ -81,6 +81,15 @@ const hindmarshRose: CaseDefinition = {
       xVar: 0, yVar: 1, zVar: 2,
       labels: ['x', 'y', 'z'],
     },
+    bifurcation: {
+      paramKey: 'I_ext',
+      paramRange: [1.0, 4.5],
+      paramSteps: 120,
+      varIndex: 0,
+      varLabel: 'x 局部极值',
+      tEnd: 2000,
+      dt: 0.1,
+    },
   },
 
   solveConfig: { tEnd: 800, dt: 0.05 },

@@ -94,6 +94,15 @@ const izhikevich: CaseDefinition = {
       nullclines: true,
       vectorField: true,
     },
+    bifurcation: {
+      paramKey: 'I_ext',
+      paramRange: [0, 40],
+      paramSteps: 120,
+      varIndex: 0,
+      varLabel: 'v 局部极值',
+      tEnd: 200,
+      dt: 0.1,
+    },
   },
 
   solveConfig: { tEnd: 200, dt: 0.1 },

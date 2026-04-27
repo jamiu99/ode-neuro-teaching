@@ -8,6 +8,7 @@ import { renderMarkdown } from '../utils/markdown'
 import TimeSeries from '../components/visualization/TimeSeries.vue'
 import PhasePlane from '../components/visualization/PhasePlane.vue'
 import ThreeDPhase from '../components/visualization/ThreeDPhase.vue'
+import BifurcationDiagram from '../components/visualization/BifurcationDiagram.vue'
 import ParamSlider from '../components/visualization/ParamSlider.vue'
 import ChartBlock from '../components/visualization/ChartBlock.vue'
 import ChatPanel from '../components/ai/ChatPanel.vue'
@@ -77,6 +78,34 @@ const vectorField = computed(() => {
   if (!def?.visualization.phasePlane?.vectorField) return undefined
   const system = def.createSystem(params)
   return (v: number, w: number) => system(0, [v, w]) as [number, number]
+})
+
+/**
+ * 分岔扫描用的单参数 createSystem 工厂。
+ * 锁定其它参数为当前值，只让 bifurcation.paramKey 随扫描变化。
+ */
+const bifurcationSystemFactory = computed(() => {
+  const def = caseDef.value
+  const cfg = def?.visualization.bifurcation
+  if (!def || !cfg) return null
+  const fixed = { ...params }
+  return (value: number) => {
+    const p = { ...fixed, [cfg.paramKey]: value }
+    return def.createSystem(p)
+  }
+})
+
+const bifurcationY0 = computed(() => {
+  const def = caseDef.value
+  if (!def) return []
+  return def.initialValues.map((iv) => initials[iv.key])
+})
+
+const bifurcationCurrentParam = computed(() => {
+  const def = caseDef.value
+  const cfg = def?.visualization.bifurcation
+  if (!cfg) return undefined
+  return params[cfg.paramKey]
 })
 
 watch([params, initials], () => { runSolver() }, { deep: true, immediate: true })
@@ -543,6 +572,37 @@ onUnmounted(() => window.removeEventListener('keydown', onKeydown))
                 <ThreeDPhase :data="solveResult" :labels="caseDef.visualization.threeDPhase.labels" />
                 <template #expanded>
                   <ThreeDPhase :data="solveResult" :labels="caseDef.visualization.threeDPhase.labels" />
+                </template>
+              </ChartBlock>
+
+              <!-- 分岔图（如果有）-->
+              <ChartBlock
+                v-if="caseDef.visualization.bifurcation && bifurcationSystemFactory"
+                :title="`分岔图（扫描 ${caseDef.visualization.bifurcation.paramKey}）`"
+              >
+                <BifurcationDiagram
+                  :createSystem="bifurcationSystemFactory"
+                  :y0="bifurcationY0"
+                  :paramRange="caseDef.visualization.bifurcation.paramRange"
+                  :paramSteps="caseDef.visualization.bifurcation.paramSteps"
+                  :varIndex="caseDef.visualization.bifurcation.varIndex"
+                  :paramLabel="caseDef.visualization.bifurcation.paramKey"
+                  :currentParam="bifurcationCurrentParam"
+                  :tEnd="caseDef.visualization.bifurcation.tEnd"
+                  :dt="caseDef.visualization.bifurcation.dt"
+                />
+                <template #expanded>
+                  <BifurcationDiagram
+                    :createSystem="bifurcationSystemFactory"
+                    :y0="bifurcationY0"
+                    :paramRange="caseDef.visualization.bifurcation.paramRange"
+                    :paramSteps="caseDef.visualization.bifurcation.paramSteps"
+                    :varIndex="caseDef.visualization.bifurcation.varIndex"
+                    :paramLabel="caseDef.visualization.bifurcation.paramKey"
+                    :currentParam="bifurcationCurrentParam"
+                    :tEnd="caseDef.visualization.bifurcation.tEnd"
+                    :dt="caseDef.visualization.bifurcation.dt"
+                  />
                 </template>
               </ChartBlock>
 

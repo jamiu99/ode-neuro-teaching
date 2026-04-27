@@ -91,6 +91,15 @@ const fitzHughNagumo: CaseDefinition = {
       nullclines: true,
       vectorField: true,
     },
+    bifurcation: {
+      paramKey: 'I_ext',
+      paramRange: [-0.5, 2],
+      paramSteps: 150,
+      varIndex: 0,
+      varLabel: 'v 局部极值',
+      tEnd: 200,
+      dt: 0.1,
+    },
   },
 
   solveConfig: { tEnd: 100, dt: 0.05 },

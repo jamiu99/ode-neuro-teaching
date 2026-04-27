@@ -123,5 +123,5 @@ watch(
 </script>
 
 <template>
-  <div ref="chartRef" class="w-full h-full min-h-[200px]"></div>
+  <div ref="chartRef" data-plotly-chart class="w-full h-full min-h-[200px]"></div>
 </template>

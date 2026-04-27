@@ -41,6 +41,26 @@ export interface VisualizationConfig {
     zVar: number
     labels: [string, string, string]
   }
+  /**
+   * 分岔图配置。用于"扫一个参数 → 对每个参数值求解 → 提取稳态极值"。
+   * 不是所有案例都需要；只有能展示清晰分岔结构的建议开启。
+   */
+  bifurcation?: {
+    /** 要扫描的参数名（必须在 params 列表里） */
+    paramKey: string
+    /** 扫描范围 */
+    paramRange: [number, number]
+    /** 扫描步数，默认 200 */
+    paramSteps?: number
+    /** 看哪个变量的极值，默认 0（第一个状态变量） */
+    varIndex?: number
+    /** 纵轴标签，默认 "Local extrema" */
+    varLabel?: string
+    /** 每次仿真的时间长度，默认 500 */
+    tEnd?: number
+    /** 每次仿真的步长，默认 0.05 */
+    dt?: number
+  }
 }
 
 /** 导学步骤 */
