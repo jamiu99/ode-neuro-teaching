@@ -1,0 +1,306 @@
+<script setup lang="ts">
+import { ref, computed, watch, reactive, onMounted, onUnmounted } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
+import { getCaseById } from '../cases'
+import { solve } from '../solver/rk4'
+import type { SolveResult } from '../solver/rk4'
+import { renderMarkdown } from '../utils/markdown'
+import TimeSeries from '../components/visualization/TimeSeries.vue'
+import PhasePlane from '../components/visualization/PhasePlane.vue'
+import ThreeDPhase from '../components/visualization/ThreeDPhase.vue'
+import ParamSlider from '../components/visualization/ParamSlider.vue'
+import ChartBlock from '../components/visualization/ChartBlock.vue'
+import ChatPanel from '../components/ai/ChatPanel.vue'
+import type { ChatMessage } from '../components/ai/ChatPanel.vue'
+
+const route = useRoute()
+const router = useRouter()
+
+const caseId = computed(() => route.params.id as string)
+const caseDef = computed(() => getCaseById(caseId.value))
+
+// AI 对话
+const chatMessages = ref<ChatMessage[]>([])
+const chatLoading = ref(false)
+
+// 通用参数状态
+const params = reactive<Record<string, number>>({})
+const initials = reactive<Record<string, number>>({})
+
+watch(caseDef, (def) => {
+  if (!def) return
+  Object.keys(params).forEach((k) => delete params[k])
+  Object.keys(initials).forEach((k) => delete initials[k])
+  def.params.forEach((p) => { params[p.key] = p.default })
+  def.initialValues.forEach((iv) => { initials[iv.key] = iv.default })
+  chatMessages.value = []
+}, { immediate: true })
+
+// 求解
+const solveResult = ref<SolveResult | null>(null)
+
+function runSolver() {
+  const def = caseDef.value
+  if (!def) return
+  const system = def.createSystem(params)
+  const y0 = def.initialValues.map((iv) => initials[iv.key])
+  solveResult.value = solve(system, y0, 0, def.solveConfig.tEnd, def.solveConfig.dt)
+}
+
+const nullclines = computed(() => {
+  const def = caseDef.value
+  if (!def?.computeNullclines || !def.visualization.phasePlane) return undefined
+  return def.computeNullclines(params, def.visualization.phasePlane.xRange, 200)
+})
+
+const equilibria = computed(() => {
+  const def = caseDef.value
+  if (!def?.computeEquilibria) return undefined
+  return def.computeEquilibria(params)
+})
+
+const vectorField = computed(() => {
+  const def = caseDef.value
+  if (!def?.visualization.phasePlane?.vectorField) return undefined
+  const system = def.createSystem(params)
+  return (v: number, w: number) => system(0, [v, w]) as [number, number]
+})
+
+watch([params, initials], () => { runSolver() }, { deep: true, immediate: true })
+
+// 渲染导学 Markdown
+function renderStep(content: string): string {
+  return renderMarkdown(content)
+}
+
+// 重置
+function reset() {
+  const def = caseDef.value
+  if (!def) return
+  def.params.forEach((p) => { params[p.key] = p.default })
+  def.initialValues.forEach((iv) => { initials[iv.key] = iv.default })
+}
+
+// AI 对话
+async function onChatSend(message: string) {
+  chatMessages.value.push({ role: 'user', content: message })
+  chatLoading.value = true
+  try {
+    const res = await fetch('/api/ai/chat', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        messages: chatMessages.value,
+        context: {
+          case_id: caseId.value,
+          current_step: 0,
+          parameters: { ...params },
+        },
+      }),
+    })
+    if (!res.ok) throw new Error()
+    const data = await res.json()
+    chatMessages.value.push({ role: 'assistant', content: data.reply })
+  } catch {
+    chatMessages.value.push({
+      role: 'assistant',
+      content: 'AI 服务暂时不可用，请检查后端是否已启动。',
+    })
+  } finally {
+    chatLoading.value = false
+  }
+}
+
+// 参数面板展开
+const showExtraParams = ref(false)
+const mainParams = computed(() => caseDef.value?.params.slice(0, 4) ?? [])
+const extraParams = computed(() => caseDef.value?.params.slice(4) ?? [])
+
+// 弹窗状态
+const expandedChart = ref<string | null>(null)
+
+// ESC 关闭弹窗
+function onKeydown(e: KeyboardEvent) {
+  if (e.key === 'Escape') expandedChart.value = null
+}
+onMounted(() => window.addEventListener('keydown', onKeydown))
+onUnmounted(() => window.removeEventListener('keydown', onKeydown))
+</script>
+
+<template>
+  <div class="h-screen flex flex-col" v-if="caseDef">
+    <!-- 顶栏 -->
+    <header class="border-b border-border-dark px-4 py-2 flex items-center gap-4 shrink-0">
+      <button
+        @click="router.push('/')"
+        class="text-[12px] text-text-muted hover:text-text-main uppercase tracking-wider"
+      >
+        &larr; 返回
+      </button>
+      <div class="h-4 w-[1px] bg-border-light"></div>
+      <span class="text-[14px] font-semibold text-text-main tracking-[0.5px]">
+        {{ caseDef.title }}
+      </span>
+      <span class="font-mono text-[11px] text-text-muted">{{ caseDef.year }}</span>
+      <span class="bg-text-main text-white px-1.5 py-0.5 text-[10px] font-mono tracking-wider">
+        {{ caseDef.dimension }}
+      </span>
+    </header>
+
+    <!-- 两栏布局：左文档 + 右AI -->
+    <div class="flex flex-1 overflow-hidden">
+
+      <!-- ====== 左栏：交互式文档 ====== -->
+      <div class="flex-1 overflow-y-auto">
+        <div class="max-w-3xl mx-auto px-8 py-6">
+
+          <!-- 封面图 -->
+          <div v-if="caseDef.coverImage" class="mb-6 overflow-hidden" style="max-height: 300px">
+            <img
+              :src="caseDef.coverImage"
+              :alt="caseDef.title"
+              class="w-full object-cover object-center"
+              loading="lazy"
+            />
+          </div>
+
+          <!-- 遍历五段式内容 -->
+          <template v-for="(step, idx) in caseDef.steps" :key="idx">
+
+            <!-- 步骤标题 -->
+            <div class="flex items-center gap-3 mt-8 mb-4 first:mt-0">
+              <div class="w-6 h-6 flex items-center justify-center text-[11px] font-mono bg-text-main text-white">
+                {{ idx + 1 }}
+              </div>
+              <h2 class="text-[14px] font-semibold text-text-main uppercase tracking-wider">
+                {{ step.title }}
+              </h2>
+              <div class="flex-1 h-[1px] bg-border-light"></div>
+            </div>
+
+            <!-- 步骤内容 (Markdown) -->
+            <div
+              class="text-[14px] text-text-muted leading-relaxed
+                     [&_h3]:text-text-main [&_h3]:font-semibold [&_h3]:text-[14px] [&_h3]:mt-5 [&_h3]:mb-2
+                     [&_h4]:text-text-main [&_h4]:font-semibold [&_h4]:text-[13px] [&_h4]:mt-4 [&_h4]:mb-1
+                     [&_p]:mb-3 [&_ul]:list-disc [&_ul]:pl-5 [&_ul]:mb-3
+                     [&_ol]:list-decimal [&_ol]:pl-5 [&_ol]:mb-3
+                     [&_li]:mb-1
+                     [&_strong]:text-text-main
+                     [&_em]:italic
+                     [&_code]:font-mono [&_code]:text-[12px] [&_code]:bg-panel [&_code]:px-1
+                     [&_blockquote]:border-l-[3px] [&_blockquote]:border-l-border-dark
+                     [&_blockquote]:pl-4 [&_blockquote]:italic [&_blockquote]:text-text-muted [&_blockquote]:my-3"
+              v-html="renderStep(step.content)"
+            ></div>
+
+            <!-- ====== 在"交互探究"步骤后插入图表和参数面板 ====== -->
+            <template v-if="idx === 2">
+
+              <!-- 参数控制面板 -->
+              <div class="my-4 border border-border-light">
+                <div class="flex items-center gap-4 px-3 py-1.5 border-b border-border-light bg-panel">
+                  <span class="text-[11px] font-mono text-text-muted uppercase tracking-wider">参数控制</span>
+                  <button
+                    @click="reset"
+                    class="text-[10px] uppercase tracking-wider border border-border-light px-1.5 py-0.5
+                           text-text-muted hover:text-text-main hover:border-border-dark"
+                  >
+                    重置
+                  </button>
+                  <button
+                    v-if="extraParams.length > 0"
+                    @click="showExtraParams = !showExtraParams"
+                    class="text-[10px] uppercase tracking-wider border border-border-light px-1.5 py-0.5
+                           text-text-muted hover:text-text-main hover:border-border-dark"
+                  >
+                    {{ showExtraParams ? '收起' : '更多参数' }}
+                  </button>
+                </div>
+                <div class="px-4 py-3">
+                  <div class="grid grid-cols-2 gap-x-8">
+                    <ParamSlider
+                      v-for="p in mainParams" :key="p.key"
+                      v-model="params[p.key]" :label="p.label"
+                      :min="p.min" :max="p.max" :step="p.step"
+                    />
+                  </div>
+                  <div v-if="showExtraParams && extraParams.length > 0" class="grid grid-cols-2 gap-x-8 mt-1">
+                    <ParamSlider
+                      v-for="p in extraParams" :key="p.key"
+                      v-model="params[p.key]" :label="p.label"
+                      :min="p.min" :max="p.max" :step="p.step"
+                    />
+                  </div>
+                  <div class="flex flex-wrap gap-4 mt-2">
+                    <div v-for="iv in caseDef.initialValues" :key="iv.key" class="flex items-center gap-2">
+                      <label class="text-[11px] text-text-muted font-mono">{{ iv.label }}</label>
+                      <input
+                        v-model.number="initials[iv.key]"
+                        type="number" step="0.1"
+                        class="w-16 border border-border-light px-2 py-1 text-[12px] font-mono
+                               text-text-main bg-base outline-none focus:border-border-dark"
+                      />
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- 时序图 -->
+              <ChartBlock title="时序图">
+                <TimeSeries :data="solveResult" :labels="caseDef.visualization.timeSeriesLabels" />
+                <template #expanded>
+                  <TimeSeries :data="solveResult" :labels="caseDef.visualization.timeSeriesLabels" />
+                </template>
+              </ChartBlock>
+
+              <!-- 相平面（如果有） -->
+              <ChartBlock v-if="caseDef.visualization.phasePlane" title="相平面">
+                <PhasePlane
+                  :data="solveResult"
+                  :nullclines="nullclines" :equilibria="equilibria" :vectorField="vectorField"
+                  :xRange="caseDef.visualization.phasePlane.xRange"
+                  :yRange="caseDef.visualization.phasePlane.yRange"
+                  :xLabel="caseDef.visualization.phasePlane.xLabel"
+                  :yLabel="caseDef.visualization.phasePlane.yLabel"
+                />
+                <template #expanded>
+                  <PhasePlane
+                    :data="solveResult"
+                    :nullclines="nullclines" :equilibria="equilibria" :vectorField="vectorField"
+                    :xRange="caseDef.visualization.phasePlane!.xRange"
+                    :yRange="caseDef.visualization.phasePlane!.yRange"
+                    :xLabel="caseDef.visualization.phasePlane!.xLabel"
+                    :yLabel="caseDef.visualization.phasePlane!.yLabel"
+                  />
+                </template>
+              </ChartBlock>
+
+              <!-- 三维相空间（如果有） -->
+              <ChartBlock v-if="caseDef.visualization.threeDPhase" title="三维相空间">
+                <ThreeDPhase :data="solveResult" :labels="caseDef.visualization.threeDPhase.labels" />
+                <template #expanded>
+                  <ThreeDPhase :data="solveResult" :labels="caseDef.visualization.threeDPhase.labels" />
+                </template>
+              </ChartBlock>
+
+            </template>
+          </template>
+
+          <!-- 底部留白 -->
+          <div class="h-16"></div>
+        </div>
+      </div>
+
+      <!-- ====== 右栏：AI 助教 ====== -->
+      <div class="w-[340px] shrink-0 border-l border-border-light overflow-hidden flex flex-col">
+        <ChatPanel
+          :messages="chatMessages"
+          :loading="chatLoading"
+          @send="onChatSend"
+        />
+      </div>
+
+    </div>
+  </div>
+</template>
