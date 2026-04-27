@@ -3,7 +3,7 @@ import { ref, computed, watch, reactive, onMounted, onUnmounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { getCaseById } from '../cases'
 import { solve } from '../solver/rk4'
-import type { SolveResult } from '../solver/rk4'
+import type { SolveResult, SolverMethod } from '../solver/rk4'
 import { renderMarkdown } from '../utils/markdown'
 import TimeSeries from '../components/visualization/TimeSeries.vue'
 import PhasePlane from '../components/visualization/PhasePlane.vue'
@@ -40,14 +40,21 @@ watch(caseDef, (def) => {
 
 // 求解
 const solveResult = ref<SolveResult | null>(null)
+const solverMethod = ref<SolverMethod>('rk4')
+/** dt 相对于案例默认值的缩放倍数，范围 [0.1, 10]，1 = 默认 */
+const dtScale = ref(1)
 
 function runSolver() {
   const def = caseDef.value
   if (!def) return
   const system = def.createSystem(params)
   const y0 = def.initialValues.map((iv) => initials[iv.key])
-  solveResult.value = solve(system, y0, 0, def.solveConfig.tEnd, def.solveConfig.dt)
+  const dt = def.solveConfig.dt * dtScale.value
+  solveResult.value = solve(system, y0, 0, def.solveConfig.tEnd, dt, solverMethod.value)
 }
+
+// 求解器切换或 dt 变化都触发重跑
+watch([solverMethod, dtScale], runSolver)
 
 const nullclines = computed(() => {
   const def = caseDef.value
@@ -377,6 +384,51 @@ onUnmounted(() => window.removeEventListener('keydown', onKeydown))
                     {{ preset.label }}
                   </button>
                 </div>
+
+                <!-- 求解器配置：方法 + dt 缩放 -->
+                <div class="flex items-center gap-3 px-3 py-2 border-b border-border-light text-[11px]">
+                  <span class="font-mono text-text-muted uppercase tracking-wider">求解器</span>
+                  <div class="flex">
+                    <button
+                      @click="solverMethod = 'rk4'"
+                      :class="[
+                        'px-2 py-0.5 border font-mono',
+                        solverMethod === 'rk4'
+                          ? 'bg-text-main text-white border-text-main'
+                          : 'text-text-muted border-border-light hover:text-text-main hover:border-border-dark',
+                      ]"
+                      :title="'四阶 Runge-Kutta：精度高，默认推荐'"
+                    >RK4</button>
+                    <button
+                      @click="solverMethod = 'euler'"
+                      :class="[
+                        'px-2 py-0.5 border font-mono border-l-0',
+                        solverMethod === 'euler'
+                          ? 'bg-text-main text-white border-text-main'
+                          : 'text-text-muted border-border-light hover:text-text-main hover:border-border-dark',
+                      ]"
+                      :title="'显式欧拉：一阶方法，用于对比演示数值误差'"
+                    >Euler</button>
+                  </div>
+
+                  <span class="font-mono text-text-muted ml-2">dt</span>
+                  <input
+                    v-model.number="dtScale"
+                    type="range" min="0.1" max="10" step="0.1"
+                    class="w-24 accent-text-main"
+                    :title="'步长缩放倍数：拖大看数值不稳定，拖小看高精度'"
+                  />
+                  <span class="font-mono text-text-muted w-20">
+                    × {{ dtScale.toFixed(1) }}
+                    <template v-if="caseDef">({{ (caseDef.solveConfig.dt * dtScale).toFixed(3) }})</template>
+                  </span>
+                  <button
+                    @click="dtScale = 1"
+                    class="text-[10px] uppercase tracking-wider border border-border-light px-1.5 py-0.5
+                           text-text-muted hover:text-text-main hover:border-border-dark"
+                  >复位 dt</button>
+                </div>
+
                 <div class="px-4 py-3">
                   <div class="grid grid-cols-2 gap-x-8">
                     <ParamSlider
