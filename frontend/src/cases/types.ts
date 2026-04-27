@@ -49,6 +49,29 @@ export interface GuideStep {
   content: string   // Markdown + LaTeX
 }
 
+/**
+ * 参数预设：一组命名的"典型行为"配置。
+ *
+ * 例如 FitzHugh-Nagumo 可能有：
+ *   - 'excitable'     可兴奋态（稳定平衡点）
+ *   - 'oscillatory'   极限环放电
+ *   - 'depolarization-block' 去极化阻滞
+ *
+ * 学生点一下即可切到那组参数 + 初值，不用自己摸索。
+ */
+export interface Preset {
+  /** 唯一标识，用于 URL hash 与日志 */
+  id: string
+  /** 显示用名字，比如"可兴奋" */
+  label: string
+  /** 一句话描述该预设要展示的现象 */
+  description: string
+  /** 该预设下的参数值（只需指定与默认不同的项，未列出的保持默认） */
+  params: Record<string, number>
+  /** 该预设下的初值（同样只需指定差异） */
+  initials?: Record<string, number>
+}
+
 /** 完整的案例定义 —— 每个案例文件导出一个这个类型的对象 */
 export interface CaseDefinition {
   /** 唯一标识符，用于路由和 prompt 文件名 */
@@ -69,6 +92,12 @@ export interface CaseDefinition {
 
   /** 初值配置 */
   initialValues: InitialConfig[]
+
+  /**
+   * 参数预设：一组"典型行为"配置，学生可一键切换。
+   * 每个案例建议 ≥ 3 个预设。
+   */
+  presets?: Preset[]
 
   /** 可视化配置 */
   visualization: VisualizationConfig

@@ -52,6 +52,33 @@ const couplingSync: CaseDefinition = {
     { key: 'w20', label: 'w₂(0)', default: 0.0 },
   ],
 
+  presets: [
+    {
+      id: 'uncoupled',
+      label: '无耦合',
+      description: 'ε = 0，两个神经元完全独立，各自以自己的频率放电',
+      params: { I_ext: 0.5, I_ext2: 0.7, epsilon: 0, a: 0.7, b: 0.8, tau: 12.5 },
+    },
+    {
+      id: 'weak-coupling',
+      label: '弱耦合',
+      description: 'ε = 0.05，相位开始相互影响但未同步',
+      params: { I_ext: 0.5, I_ext2: 0.7, epsilon: 0.05, a: 0.7, b: 0.8, tau: 12.5 },
+    },
+    {
+      id: 'synchronized',
+      label: '完全同步',
+      description: 'ε ≥ 临界值 ε_c，两神经元进入 1:1 锁相同步',
+      params: { I_ext: 0.5, I_ext2: 0.7, epsilon: 0.3, a: 0.7, b: 0.8, tau: 12.5 },
+    },
+    {
+      id: 'antiphase',
+      label: '反相',
+      description: '特定耦合下出现 180° 反相的"你放我不放"模式',
+      params: { I_ext: 0.5, I_ext2: 0.5, epsilon: 0.15, a: 0.7, b: 0.8, tau: 12.5 },
+    },
+  ],
+
   visualization: {
     timeSeriesLabels: ['v₁(t)', 'w₁(t)', 'v₂(t)', 'w₂(t)'],
   },

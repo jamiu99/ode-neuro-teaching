@@ -46,6 +46,39 @@ const lapicque: CaseDefinition = {
     { key: 'V0', label: 'V0', default: -65 },
   ],
 
+  presets: [
+    {
+      id: 'subthreshold',
+      label: '亚阈值',
+      description: 'I_ext 较小，V 趋于稳态但不超过阈值，完全不放电',
+      params: { I_ext: 0.5, tau: 10, R: 1.0, V_rest: -65, V_th: -50, V_reset: -70 },
+    },
+    {
+      id: 'rheobase',
+      label: '临界（基强度）',
+      description: 'I_ext 刚好等于基强度 I_rh = (V_th-V_rest)/R，放电频率从零开始',
+      params: { I_ext: 3.0, tau: 10, R: 5.0, V_rest: -65, V_th: -50, V_reset: -70 },
+    },
+    {
+      id: 'tonic-firing',
+      label: '强直放电',
+      description: '明显超过阈值，稳定周期放电，频率约 60 Hz',
+      params: { I_ext: 4.0, tau: 10, R: 5.0, V_rest: -65, V_th: -50, V_reset: -70 },
+    },
+    {
+      id: 'high-frequency',
+      label: '高频放电',
+      description: 'I_ext 很大，放电频率显著升高（注意真实神经元有不应期上限，LIF 没有）',
+      params: { I_ext: 5.0, tau: 5, R: 5.0, V_rest: -65, V_th: -50, V_reset: -70 },
+    },
+    {
+      id: 'deep-reset',
+      label: '深超极化',
+      description: 'V_reset 远低于 V_rest，模拟强后超极化，放电频率降低',
+      params: { I_ext: 4.0, tau: 10, R: 5.0, V_rest: -65, V_th: -50, V_reset: -75 },
+    },
+  ],
+
   visualization: {
     timeSeriesLabels: ['V(t)'],
     // 1D 模型没有相平面，没有3D

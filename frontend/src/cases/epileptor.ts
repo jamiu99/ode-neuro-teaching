@@ -74,6 +74,39 @@ const epileptor: CaseDefinition = {
     { key: 'y20', label: 'y₂(0)', default: 0.0 },
   ],
 
+  presets: [
+    {
+      id: 'healthy',
+      label: '健康脑区',
+      description: 'x₀ 远低于临界值，系统几乎永远停在静息态',
+      params: { x0: -2.5, y0: 1.0, tau0: 2857, tau2: 10, I_rest1: 3.1, I_rest2: 0.45 },
+    },
+    {
+      id: 'epileptogenic',
+      label: '致痫区（典型）',
+      description: '默认参数：x₀ 接近临界值，周期性产生完整 SN/SH 型发作',
+      params: { x0: -1.6, y0: 1.0, tau0: 2857, tau2: 10, I_rest1: 3.1, I_rest2: 0.45 },
+    },
+    {
+      id: 'highly-epileptogenic',
+      label: '高度致痫',
+      description: 'x₀ 高于临界值，发作频繁，静息期短',
+      params: { x0: -1.3, y0: 1.0, tau0: 2857, tau2: 10, I_rest1: 3.1, I_rest2: 0.45 },
+    },
+    {
+      id: 'fast-cycling',
+      label: '快速循环',
+      description: 'tau₀ 减小为 500，发作-恢复周期整体变快，便于在短仿真窗口内看多次',
+      params: { x0: -1.5, y0: 1.0, tau0: 500, tau2: 10, I_rest1: 3.1, I_rest2: 0.45 },
+    },
+    {
+      id: 'slow-cycling',
+      label: '慢速循环',
+      description: 'tau₀ 增到 8000，发作持续时间更长，适合细看 z 的缓慢漂移',
+      params: { x0: -1.5, y0: 1.0, tau0: 8000, tau2: 10, I_rest1: 3.1, I_rest2: 0.45 },
+    },
+  ],
+
   visualization: {
     timeSeriesLabels: ['x₁(t)', 'y₁(t)', 'z(t)', 'x₂(t)', 'y₂(t)'],
     threeDPhase: {

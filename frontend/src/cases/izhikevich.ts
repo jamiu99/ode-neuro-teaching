@@ -52,6 +52,39 @@ const izhikevich: CaseDefinition = {
     { key: 'u0', label: 'u0', default: -13 },
   ],
 
+  presets: [
+    {
+      id: 'regular-spiking',
+      label: 'RS 规则放电',
+      description: '皮层锥体细胞典型模式：带频率适应的规则放电（默认参数）',
+      params: { I_ext: 10, a: 0.02, b: 0.2, c: -65, d: 8 },
+    },
+    {
+      id: 'fast-spiking',
+      label: 'FS 快放电',
+      description: '皮层抑制性中间神经元：高频、无适应的稳定放电',
+      params: { I_ext: 10, a: 0.1, b: 0.2, c: -65, d: 2 },
+    },
+    {
+      id: 'intrinsically-bursting',
+      label: 'IB 固有爆发',
+      description: '首个簇后转为单脉冲，对应皮层第 5 层大锥体细胞',
+      params: { I_ext: 10, a: 0.02, b: 0.2, c: -55, d: 4 },
+    },
+    {
+      id: 'chattering',
+      label: 'CH 闲语',
+      description: '高频簇状放电，每簇约 2–5 个脉冲',
+      params: { I_ext: 10, a: 0.02, b: 0.2, c: -50, d: 2 },
+    },
+    {
+      id: 'low-threshold-spiking',
+      label: 'LTS 低阈值',
+      description: '低阈值放电 + 明显的频率适应',
+      params: { I_ext: 10, a: 0.02, b: 0.25, c: -65, d: 2 },
+    },
+  ],
+
   visualization: {
     timeSeriesLabels: ['v(t)', 'u(t)'],
     phasePlane: {

@@ -44,6 +44,44 @@ const fitzHughNagumo: CaseDefinition = {
     { key: 'w0', label: 'w0', default: 0 },
   ],
 
+  presets: [
+    {
+      id: 'excitable',
+      label: '可兴奋态',
+      description: '平衡点稳定，单次扰动产生一次"脉冲"后回到静息',
+      params: { I_ext: 0.2, a: 0.7, b: 0.8, tau: 12.5 },
+      initials: { v0: 0, w0: 0 },
+    },
+    {
+      id: 'threshold',
+      label: '阈值边缘',
+      description: '恰好处于 Hopf 分岔临界值附近，轨迹缓慢收敛或发散',
+      params: { I_ext: 0.32, a: 0.7, b: 0.8, tau: 12.5 },
+      initials: { v0: 0, w0: 0 },
+    },
+    {
+      id: 'oscillatory',
+      label: '极限环',
+      description: '稳定极限环自发振荡，默认的"标准放电"态',
+      params: { I_ext: 0.5, a: 0.7, b: 0.8, tau: 12.5 },
+      initials: { v0: 0, w0: 0 },
+    },
+    {
+      id: 'slow-fast',
+      label: '弛豫振荡',
+      description: 'tau 增大使 w 变得极慢，振荡呈现尖锐的方波状跳跃',
+      params: { I_ext: 0.5, a: 0.7, b: 0.8, tau: 30 },
+      initials: { v0: 0, w0: 0 },
+    },
+    {
+      id: 'depolarization-block',
+      label: '去极化阻滞',
+      description: 'I_ext 超过第二次 Hopf 分岔点，平衡点重新稳定，停止放电',
+      params: { I_ext: 1.6, a: 0.7, b: 0.8, tau: 12.5 },
+      initials: { v0: 0, w0: 0 },
+    },
+  ],
+
   visualization: {
     timeSeriesLabels: ['v(t)', 'w(t)'],
     phasePlane: {

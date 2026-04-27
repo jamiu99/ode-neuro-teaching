@@ -42,6 +42,39 @@ const hindmarshRose: CaseDefinition = {
     { key: 'z0', label: 'z0', default: 2 },
   ],
 
+  presets: [
+    {
+      id: 'silent',
+      label: '静息',
+      description: '小外部电流，系统稳定在静息平衡点',
+      params: { I_ext: 1.0, a: 1.0, b: 3.0, c: 1.0, d: 5.0, r: 0.001, s: 4.0, x_r: -1.6 },
+    },
+    {
+      id: 'tonic-spiking',
+      label: '强直放电',
+      description: 'I_ext 较大，快-慢结构产生稳定的周期放电',
+      params: { I_ext: 2.0, a: 1.0, b: 3.0, c: 1.0, d: 5.0, r: 0.001, s: 4.0, x_r: -1.6 },
+    },
+    {
+      id: 'bursting',
+      label: '簇状放电（默认）',
+      description: '默认参数：经典 HR 的标志性行为——周期性簇状放电',
+      params: { I_ext: 3.25, a: 1.0, b: 3.0, c: 1.0, d: 5.0, r: 0.001, s: 4.0, x_r: -1.6 },
+    },
+    {
+      id: 'chaotic',
+      label: '混沌',
+      description: 'I_ext 接近 3.3，系统进入混沌区域（不规则簇大小）',
+      params: { I_ext: 3.3, a: 1.0, b: 3.0, c: 1.0, d: 5.0, r: 0.0021, s: 4.0, x_r: -1.6 },
+    },
+    {
+      id: 'fast-slow',
+      label: '快-慢时间尺度',
+      description: 'r 增大使 z 变快，便于在短时间内看完整的 bursting 循环',
+      params: { I_ext: 3.25, a: 1.0, b: 3.0, c: 1.0, d: 5.0, r: 0.005, s: 4.0, x_r: -1.6 },
+    },
+  ],
+
   visualization: {
     timeSeriesLabels: ['x(t)', 'y(t)', 'z(t)'],
     threeDPhase: {

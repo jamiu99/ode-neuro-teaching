@@ -41,6 +41,37 @@ const physicsBackground: CaseDefinition = {
     { key: 'V0', label: 'V₀ (初始电压)', default: 1.0 },
   ],
 
+  presets: [
+    {
+      id: 'discharge',
+      label: '纯放电',
+      description: 'I_ext = 0，电容从初始电压指数衰减到零',
+      params: { I_ext: 0, tau: 10, R: 1.0 },
+      initials: { V0: 1.0 },
+    },
+    {
+      id: 'charging',
+      label: '充电过程',
+      description: '有恒定电流，V 从零指数趋向稳态值 R·I_ext',
+      params: { I_ext: 1.0, tau: 10, R: 1.0 },
+      initials: { V0: 0 },
+    },
+    {
+      id: 'fast-tau',
+      label: '小时间常数',
+      description: 'tau 变小，响应更快，更快达到稳态',
+      params: { I_ext: 1.0, tau: 3, R: 1.0 },
+      initials: { V0: 0 },
+    },
+    {
+      id: 'slow-tau',
+      label: '大时间常数',
+      description: 'tau 变大，响应变慢，像一个"大水箱"',
+      params: { I_ext: 1.0, tau: 25, R: 1.0 },
+      initials: { V0: 0 },
+    },
+  ],
+
   visualization: {
     timeSeriesLabels: ['V(t)'],
   },

@@ -43,4 +43,4 @@ export function getCaseById(id: string): CaseDefinition | undefined {
   return registry.find((c) => c.id === id)
 }
 
-export type { CaseDefinition, ParamConfig, InitialConfig, VisualizationConfig, GuideStep } from './types'
+export type { CaseDefinition, ParamConfig, InitialConfig, VisualizationConfig, GuideStep, Preset } from './types'

@@ -73,13 +73,44 @@ function renderStep(content: string): string {
   return renderMarkdown(content)
 }
 
-// 重置
+// 重置为默认参数
 function reset() {
   const def = caseDef.value
   if (!def) return
   def.params.forEach((p) => { params[p.key] = p.default })
   def.initialValues.forEach((iv) => { initials[iv.key] = iv.default })
+  activePresetId.value = null
 }
+
+// 当前激活的预设（用于 UI 高亮）
+const activePresetId = ref<string | null>(null)
+
+// 套用预设：在默认参数基础上应用预设指定的差异
+function applyPreset(presetId: string) {
+  const def = caseDef.value
+  if (!def?.presets) return
+  const preset = def.presets.find((p) => p.id === presetId)
+  if (!preset) return
+  // 先按默认值铺底，再套用预设
+  def.params.forEach((p) => { params[p.key] = preset.params[p.key] ?? p.default })
+  def.initialValues.forEach((iv) => {
+    initials[iv.key] = preset.initials?.[iv.key] ?? iv.default
+  })
+  activePresetId.value = presetId
+}
+
+// 当用户手动拖滑块后，清掉 active preset（因为参数已经不再等于那个预设）
+watch(params, () => {
+  if (!activePresetId.value) return
+  const def = caseDef.value
+  const preset = def?.presets?.find((p) => p.id === activePresetId.value)
+  if (!preset) return
+  const matches = def!.params.every((p) => {
+    const expected = preset.params[p.key] ?? p.default
+    return Math.abs((params[p.key] ?? 0) - expected) < 1e-9
+  })
+  if (!matches) activePresetId.value = null
+}, { deep: true })
 
 // AI 对话
 async function onChatSend(message: string) {
@@ -215,6 +246,29 @@ onUnmounted(() => window.removeEventListener('keydown', onKeydown))
                            text-text-muted hover:text-text-main hover:border-border-dark"
                   >
                     {{ showExtraParams ? '收起' : '更多参数' }}
+                  </button>
+                </div>
+
+                <!-- 参数预设徽章 -->
+                <div
+                  v-if="caseDef.presets && caseDef.presets.length > 0"
+                  class="flex flex-wrap gap-1.5 px-3 py-2 border-b border-border-light"
+                >
+                  <span class="text-[10px] font-mono text-text-muted uppercase tracking-wider mr-1 self-center">
+                    预设
+                  </span>
+                  <button
+                    v-for="preset in caseDef.presets" :key="preset.id"
+                    @click="applyPreset(preset.id)"
+                    :title="preset.description"
+                    :class="[
+                      'text-[11px] px-2 py-0.5 border transition-colors',
+                      activePresetId === preset.id
+                        ? 'bg-text-main text-white border-text-main'
+                        : 'text-text-muted border-border-light hover:text-text-main hover:border-border-dark',
+                    ]"
+                  >
+                    {{ preset.label }}
                   </button>
                 </div>
                 <div class="px-4 py-3">

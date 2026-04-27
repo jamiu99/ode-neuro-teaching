@@ -70,6 +70,39 @@ const hodgkinHuxley: CaseDefinition = {
     { key: 'n0', label: 'n0', default: 0.32 },
   ],
 
+  presets: [
+    {
+      id: 'resting',
+      label: '静息态',
+      description: '无外部电流，膜电位稳定在静息电位约 -65 mV',
+      params: { I_ext: 0, g_Na: 120, g_K: 36, g_L: 0.3, C_m: 1.0, E_Na: 50, E_K: -77, E_L: -54.387 },
+    },
+    {
+      id: 'subthreshold',
+      label: '亚阈值',
+      description: '小电流使膜电位轻微去极化，但不足以触发动作电位',
+      params: { I_ext: 3, g_Na: 120, g_K: 36, g_L: 0.3, C_m: 1.0, E_Na: 50, E_K: -77, E_L: -54.387 },
+    },
+    {
+      id: 'tonic-firing',
+      label: '周期放电',
+      description: '默认参数：标准的 HH 重复发放动作电位',
+      params: { I_ext: 10, g_Na: 120, g_K: 36, g_L: 0.3, C_m: 1.0, E_Na: 50, E_K: -77, E_L: -54.387 },
+    },
+    {
+      id: 'ttx-block',
+      label: 'TTX 钠通道阻断',
+      description: 'g_Na 降到 40，模拟河豚毒素作用，动作电位无法再生成',
+      params: { I_ext: 10, g_Na: 40, g_K: 36, g_L: 0.3, C_m: 1.0, E_Na: 50, E_K: -77, E_L: -54.387 },
+    },
+    {
+      id: 'tea-block',
+      label: 'TEA 钾通道阻断',
+      description: 'g_K 降到 15，模拟四乙胺作用，动作电位明显变宽',
+      params: { I_ext: 10, g_Na: 120, g_K: 15, g_L: 0.3, C_m: 1.0, E_Na: 50, E_K: -77, E_L: -54.387 },
+    },
+  ],
+
   visualization: {
     timeSeriesLabels: ['V(t)', 'm(t)', 'h(t)', 'n(t)'],
   },
