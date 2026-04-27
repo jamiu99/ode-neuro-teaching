@@ -1,0 +1,85 @@
+{
+  "art_style": "Minimalist hand-drawn scientific illustration style, black ink on warm cream paper, clean thin pen strokes, educational textbook aesthetic, no color except occasional muted blue or red accent, no heavy shading, elegant and simple, resembling a professor's chalkboard sketch or notebook doodle, high quality",
+  "assets": [
+    {
+      "id": "case0-neuron-anatomy",
+      "category": "cases",
+      "type": "background",
+      "prompt_hint": "A simplified hand-drawn diagram of a single biological neuron cell. Show the cell body (soma) with a nucleus inside, several short branching dendrites on the left, and one long axon extending to the right ending in terminal branches. Small '+' and '-' symbols float near the cell membrane to indicate ion charges. Arrows show Na+ flowing in and K+ flowing out through small channel gates on the membrane. Labels in clean handwriting: 'Na+', 'K+', 'dendrite', 'axon', 'soma'. Style: like a biology professor's whiteboard sketch.",
+      "dimensions": "1920x1080",
+      "image_size": "2K"
+    },
+    {
+      "id": "case0-rc-circuit",
+      "category": "cases",
+      "type": "background",
+      "prompt_hint": "A hand-drawn electrical RC circuit diagram representing a neuron membrane. Show a capacitor C (cell membrane) in parallel with a resistor R (ion channels) and a battery labeled 'V_rest' (resting potential), with an external current source I_ext on the left. An equals sign connects this circuit to a simple drawing of a neuron cross-section on the right, showing the membrane as a thin line with channels (drawn as small gates). Style: clean ink sketch on cream paper, educational.",
+      "dimensions": "1920x1080",
+      "image_size": "2K"
+    },
+    {
+      "id": "case1-lapicque-portrait",
+      "category": "cases",
+      "type": "background",
+      "prompt_hint": "A minimalist hand-drawn portrait sketch of a French scientist in early 1900s attire (round spectacles, mustache, bow tie) sitting at a laboratory bench with a frog preparation and early electrical instruments (galvanometer, wires, battery). On a chalkboard behind him, the equation 'τ dV/dt = -(V-V_rest) + RI' is written in chalk. The year '1907' appears in the corner. Style: warm, nostalgic, like a historical textbook illustration.",
+      "dimensions": "1920x1080",
+      "image_size": "2K"
+    },
+    {
+      "id": "case2-squid-axon",
+      "category": "cases",
+      "type": "background",
+      "prompt_hint": "A hand-drawn scientific illustration showing a giant squid with one tentacle highlighted, zooming into its giant axon (shown as a long tube ~0.5mm diameter). Two tiny electrodes are inserted into the axon. Next to it, a voltage trace shows a classic action potential waveform (sharp rise, overshoot to +40mV, repolarization dip, return to -65mV). The text '1952 Cambridge' appears in small handwriting. Style: scientific notebook sketch, clean lines.",
+      "dimensions": "1920x1080",
+      "image_size": "2K"
+    },
+    {
+      "id": "case3-phase-plane",
+      "category": "cases",
+      "type": "background",
+      "prompt_hint": "A hand-drawn phase plane diagram for the FitzHugh-Nagumo model. Show a cubic S-shaped nullcline (v-nullcline, dashed) and a straight line nullcline (w-nullcline, dotted) intersecting at one point. Several trajectory arrows spiral outward from the equilibrium into a limit cycle (drawn as a bold closed loop). Axes labeled 'v' and 'w'. Small arrows indicate the vector field direction in each region. A note says 'Hopf bifurcation' with an arrow. Style: elegant mathematical sketch.",
+      "dimensions": "1920x1080",
+      "image_size": "2K"
+    },
+    {
+      "id": "case4-bursting",
+      "category": "cases",
+      "type": "background",
+      "prompt_hint": "A hand-drawn time series showing neuronal bursting pattern: groups of 4-5 rapid spikes (sharp upward deflections) separated by quiet intervals, repeating 3 times. Below it, a slowly oscillating curve labeled 'z (slow variable)' shows how the slow adaptation current rises during bursts and falls during quiet periods. An arrow connects the z curve to the spike groups with the note 'z controls burst/rest switching'. Style: clean neuroscience figure sketch.",
+      "dimensions": "1920x1080",
+      "image_size": "2K"
+    },
+    {
+      "id": "case5-izhikevich-modes",
+      "category": "cases",
+      "type": "background",
+      "prompt_hint": "A hand-drawn grid showing 4 different neuronal firing patterns, each in its own small box with a label: 'RS (Regular Spiking)' shows evenly spaced spikes that slow down; 'FS (Fast Spiking)' shows very rapid uniform spikes; 'IB (Intrinsically Bursting)' shows an initial burst then single spikes; 'CH (Chattering)' shows rhythmic clusters of 2-3 spikes. Below, a note: 'Same equation, 4 parameters → 20+ patterns'. Style: textbook comparison figure.",
+      "dimensions": "1920x1080",
+      "image_size": "2K"
+    },
+    {
+      "id": "case6-network-sync",
+      "category": "cases",
+      "type": "background",
+      "prompt_hint": "A hand-drawn illustration showing two states of a neural network. LEFT side labeled 'Normal (async)': 8 circles (neurons) connected by thin lines, each with a different small sine wave inside, representing different rhythms. RIGHT side labeled 'Seizure (sync)': the same 8 circles now all contain identical waves in perfect lockstep, connected by thick bold lines, with lightning-bolt symbols indicating abnormal synchronization. An arrow labeled 'ε > ε_c' connects left to right. Style: clean diagram.",
+      "dimensions": "1920x1080",
+      "image_size": "2K"
+    },
+    {
+      "id": "case7-epileptor-clinical",
+      "category": "cases",
+      "type": "background",
+      "prompt_hint": "A hand-drawn illustration showing the journey from math to surgery. LEFT: a simple ODE equation 'dx/dt = f(x,z)' and a bifurcation diagram sketch. CENTER: a side view of a human brain with colored regions and connecting white matter tracts (drawn as curved lines between regions), labeled 'Virtual Brain'. RIGHT: a simplified drawing of a surgeon with a screen showing the brain model. An arrow flows left to right with '2014 → Clinical Trial'. Style: inspirational scientific sketch.",
+      "dimensions": "1920x1080",
+      "image_size": "2K"
+    },
+    {
+      "id": "hero-timeline",
+      "category": "hero",
+      "type": "background",
+      "prompt_hint": "A wide panoramic hand-drawn timeline illustration spanning from 1907 to 2014. Key milestones marked along a horizontal line: 1907 (frog + circuit), 1952 (squid + action potential), 1961 (phase plane), 1984 (bursting waveform), 2003 (network of dots), 2014 (brain scan). Each milestone has a tiny iconic sketch above it. The line flows left to right with elegant curves. Background is warm cream paper. Title text: 'From Frogs to Brain Surgery: A Mathematical Journey'. Style: elegant scientific timeline.",
+      "dimensions": "1920x600",
+      "image_size": "2K"
+    }
+  ]
+}

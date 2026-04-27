@@ -1,0 +1,69 @@
+{
+  "art_style": "Minimalist hand-drawn scientific illustration, black ink on warm cream paper, clean thin pen strokes, educational textbook aesthetic, no heavy shading, elegant and simple, like a professor's notebook sketch, high quality",
+  "assets": [
+    {
+      "id": "inline-action-potential",
+      "category": "cases",
+      "type": "background",
+      "prompt_hint": "A detailed hand-drawn graph showing a single action potential waveform over time. X-axis labeled 'Time (ms)' from 0 to 4ms. Y-axis labeled 'Membrane Potential (mV)' from -80 to +40. The trace starts at -65mV (labeled 'resting'), rises sharply to +40mV (labeled 'depolarization, Na+ rushes in'), then falls past -65 to about -75mV (labeled 'repolarization, K+ flows out'), with a small undershoot (labeled 'hyperpolarization'), then returns to -65mV. Small arrow annotations show Na+ channel opening at threshold (-55mV) and K+ channel opening at the peak. Clean, educational style.",
+      "dimensions": "1920x1080",
+      "image_size": "2K"
+    },
+    {
+      "id": "inline-eeg-comparison",
+      "category": "cases",
+      "type": "background",
+      "prompt_hint": "A hand-drawn comparison of two EEG traces stacked vertically. TOP trace labeled 'Normal EEG': low-amplitude irregular waves with mixed frequencies, looks like gentle noise, duration about 5 seconds. BOTTOM trace labeled 'Seizure EEG': high-amplitude rhythmic waves, very regular and synchronized, much taller peaks, same 5-second duration. An arrow between them labeled 'abnormal synchronization'. The contrast between chaotic-normal and ordered-seizure should be visually striking. Style: clinical neurophysiology textbook sketch.",
+      "dimensions": "1920x1080",
+      "image_size": "2K"
+    },
+    {
+      "id": "inline-voltage-clamp",
+      "category": "cases",
+      "type": "background",
+      "prompt_hint": "A hand-drawn diagram of the voltage clamp experimental setup used by Hodgkin and Huxley on the squid giant axon. Show a cross-section of a large cylindrical axon (labeled '0.5mm diameter') with two electrodes inserted: one thin wire for measuring voltage, one for injecting current. Connected to a feedback amplifier circuit that keeps voltage constant. On the right, show the resulting current traces: a fast inward current (labeled 'Na+ current, fast') followed by a sustained outward current (labeled 'K+ current, slow'). Arrow showing 'command voltage' stepping from -65 to 0mV. Style: experimental physiology diagram.",
+      "dimensions": "1920x1080",
+      "image_size": "2K"
+    },
+    {
+      "id": "inline-hh-circuit",
+      "category": "cases",
+      "type": "background",
+      "prompt_hint": "A hand-drawn equivalent electrical circuit diagram for the Hodgkin-Huxley model. Show the cell membrane as a horizontal line. In parallel from top to bottom: a capacitor C_m (labeled 'membrane capacitance'), then three branches each with a variable resistor (drawn as resistor with an arrow through it) in series with a battery: first branch labeled 'g_Na, E_Na=+55mV' with the resistor marked 'm³h', second branch labeled 'g_K, E_K=-77mV' with resistor marked 'n⁴', third branch labeled 'g_L, E_L=-54mV' as fixed resistor. An external current source I_ext on the left. Inside/outside labels showing 'intracellular' and 'extracellular'. Clean circuit diagram style.",
+      "dimensions": "1920x1080",
+      "image_size": "2K"
+    },
+    {
+      "id": "inline-gate-kinetics",
+      "category": "cases",
+      "type": "background",
+      "prompt_hint": "A hand-drawn diagram showing the time course of HH gating variables during one action potential. TOP panel: membrane voltage V(t) showing the action potential spike. BOTTOM panel: three curves overlaid showing m(t) in red (rises very fast, peaks early), h(t) in blue (falls as m rises, mirror image but slower), and n(t) in green (rises slowly, peaks late). Key annotations: 'm is ~10x faster than h,n', 'h ≈ 0.8 - n', 'fast activation vs slow inactivation'. Time axis 0-4ms aligned between panels. Style: neuroscience textbook figure.",
+      "dimensions": "1920x1080",
+      "image_size": "2K"
+    },
+    {
+      "id": "inline-fn-nullclines",
+      "category": "cases",
+      "type": "background",
+      "prompt_hint": "A hand-drawn phase plane diagram showing three panels side by side, illustrating how FitzHugh-Nagumo nullclines change with increasing I_ext. LEFT panel (I=0.2): cubic v-nullcline (S-shaped, dashed) and linear w-nullcline (dotted straight line) intersect on the left branch of the cubic. A trajectory spirals inward to a stable equilibrium. Label: 'Stable rest'. CENTER panel (I=0.5): nullclines shifted so intersection is near the minimum of the cubic. Trajectory spirals outward. Label: 'Hopf bifurcation!'. RIGHT panel (I=1.0): intersection on the middle branch, a large limit cycle exists. Bold closed loop trajectory. Label: 'Oscillation'. Style: mathematical dynamics textbook.",
+      "dimensions": "1920x1080",
+      "image_size": "2K"
+    },
+    {
+      "id": "inline-fast-slow",
+      "category": "cases",
+      "type": "background",
+      "prompt_hint": "A hand-drawn diagram explaining fast-slow decomposition for bursting in the Hindmarsh-Rose model. Show a bifurcation diagram of the fast subsystem (x,y) with z as parameter on horizontal axis. Draw the S-shaped curve of equilibria (fold points marked with dots). Upper branch is unstable (dashed), lower branch is stable (solid), and a branch of limit cycles (shown as max/min envelope) exists in between. Overlay the slow z trajectory as bold arrows: z increases along the upper periodic branch, then jumps down at fold, z decreases along lower stable branch, then jumps up. Labels: 'burst starts here (fold bifurcation)', 'burst ends here (homoclinic)', 'slow drift of z'. Style: dynamical systems textbook.",
+      "dimensions": "1920x1080",
+      "image_size": "2K"
+    },
+    {
+      "id": "inline-bifurcation-diagram",
+      "category": "cases",
+      "type": "background",
+      "prompt_hint": "A hand-drawn bifurcation diagram showing the route to chaos. X-axis labeled 'I_ext (parameter)', Y-axis labeled 'x_max (peak values)'. From left to right: a single branch (period-1) that splits into two branches (period-2 doubling), then four (period-4), then rapidly multiplying (period-8, 16...) into a dense chaotic band. Inside the chaotic band, there are narrow white 'periodic windows' (period-3 window labeled). The overall shape resembles the classic Feigenbaum diagram. Labels: 'period doubling cascade', 'chaos', 'periodic window'. Style: clean mathematical illustration.",
+      "dimensions": "1920x1080",
+      "image_size": "2K"
+    }
+  ]
+}
