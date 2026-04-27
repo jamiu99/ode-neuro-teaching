@@ -204,6 +204,8 @@ $$\\begin{aligned}
 
 **5 维是一个 sweet spot。** 它刚好能同时容纳三个时间尺度（快：$(x_1, y_1)$；中：$(x_2, y_2)$；慢：$z$），又维持了快-慢分解方法的可分析性。
 
+![Epileptor 的三个时间尺度：$x_1$ 快放电（毫秒级）、$x_2$ 棘-慢波（十毫秒级）、$z$ 慢开关（秒到分钟级）](/images/cases/inline-epileptor-three-scales.png)
+
 #### 快子系统 $(x_1, y_1)$：发作期快速放电的发生地
 
 $$\\begin{aligned}
