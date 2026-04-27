@@ -1,0 +1,102 @@
+import type { OdeFunc } from '../solver/rk4'
+
+/** 单个参数的滑块配置 */
+export interface ParamConfig {
+  key: string       // 参数名，如 'I_ext'
+  label: string     // 显示标签
+  min: number
+  max: number
+  step: number
+  default: number
+}
+
+/** 初值配置 */
+export interface InitialConfig {
+  key: string       // 如 'v0'
+  label: string
+  default: number
+}
+
+/** 可视化配置 */
+export interface VisualizationConfig {
+  /** 时序图的变量标签 */
+  timeSeriesLabels: string[]
+  /** 是否显示相平面（2D） */
+  phasePlane?: {
+    xVar: number      // y 数组中的索引
+    yVar: number
+    xLabel: string
+    yLabel: string
+    xRange: [number, number]
+    yRange: [number, number]
+    /** 是否计算并显示零斜线 */
+    nullclines?: boolean
+    /** 是否显示矢量场 */
+    vectorField?: boolean
+  }
+  /** 是否显示三维相空间 */
+  threeDPhase?: {
+    xVar: number
+    yVar: number
+    zVar: number
+    labels: [string, string, string]
+  }
+}
+
+/** 导学步骤 */
+export interface GuideStep {
+  title: string
+  content: string   // Markdown + LaTeX
+}
+
+/** 完整的案例定义 —— 每个案例文件导出一个这个类型的对象 */
+export interface CaseDefinition {
+  /** 唯一标识符，用于路由和 prompt 文件名 */
+  id: string
+  title: string
+  subtitle: string
+  year: number
+  dimension: string
+  difficulty: number
+  description: string
+  mathTopics: string[]
+
+  /** 封面图路径（相对于 public/） */
+  coverImage?: string
+
+  /** 参数配置（决定滑块面板的内容） */
+  params: ParamConfig[]
+
+  /** 初值配置 */
+  initialValues: InitialConfig[]
+
+  /** 可视化配置 */
+  visualization: VisualizationConfig
+
+  /** 五段式导学内容 */
+  steps: GuideStep[]
+
+  /** 创建 ODE 系统函数：传入当前参数值，返回可求解的函数 */
+  createSystem: (params: Record<string, number>) => OdeFunc
+
+  /** 求解配置 */
+  solveConfig: {
+    tEnd: number
+    dt: number
+  }
+
+  /**
+   * 可选：零斜线计算函数
+   * 返回 { v: 点数组, w: 点数组 }
+   */
+  computeNullclines?: (
+    params: Record<string, number>,
+    range: [number, number],
+    steps: number
+  ) => { v: Array<[number, number]>; w: Array<[number, number]> }
+
+  /**
+   * 可选：平衡点计算函数
+   */
+  computeEquilibria?: (params: Record<string, number>) => Array<[number, number]>
+}
