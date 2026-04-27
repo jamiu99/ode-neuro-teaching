@@ -1,0 +1,62 @@
+/**
+ * 通用四阶 Runge-Kutta 求解器
+ */
+
+export type OdeFunc = (t: number, y: number[]) => number[]
+
+export interface SolveResult {
+  t: number[]
+  y: number[][] // y[varIndex][timeIndex]
+}
+
+export function rk4Step(
+  f: OdeFunc,
+  t: number,
+  y: number[],
+  dt: number
+): number[] {
+  const k1 = f(t, y)
+  const k2 = f(
+    t + dt / 2,
+    y.map((v, i) => v + (dt / 2) * k1[i])
+  )
+  const k3 = f(
+    t + dt / 2,
+    y.map((v, i) => v + (dt / 2) * k2[i])
+  )
+  const k4 = f(
+    t + dt,
+    y.map((v, i) => v + dt * k3[i])
+  )
+  return y.map((v, i) => v + (dt / 6) * (k1[i] + 2 * k2[i] + 2 * k3[i] + k4[i]))
+}
+
+export function solve(
+  f: OdeFunc,
+  y0: number[],
+  tStart: number,
+  tEnd: number,
+  dt: number
+): SolveResult {
+  const steps = Math.ceil((tEnd - tStart) / dt)
+  const dim = y0.length
+  const t: number[] = new Array(steps + 1)
+  const y: number[][] = Array.from({ length: dim }, () => new Array(steps + 1))
+
+  let current = [...y0]
+  t[0] = tStart
+  for (let d = 0; d < dim; d++) {
+    y[d][0] = current[d]
+  }
+
+  for (let i = 1; i <= steps; i++) {
+    const tc = tStart + (i - 1) * dt
+    current = rk4Step(f, tc, current, dt)
+    t[i] = tc + dt
+    for (let d = 0; d < dim; d++) {
+      y[d][i] = current[d]
+    }
+  }
+
+  return { t, y }
+}
