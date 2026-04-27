@@ -302,6 +302,53 @@ async function onChatSend(message: string) {
   }
 }
 
+/**
+ * 文本区域的点击代理——处理 Markdown 渲染里嵌入的两类自定义元素：
+ *   <a class="case-ref" data-case-ref="xxx">   跨章跳转
+ *   <button class="ask-btn" data-ask-query="…"> 问 AI
+ * 用事件代理避免给每个嵌入元素都挂监听器。
+ */
+function onContentClick(evt: MouseEvent) {
+  const target = evt.target as HTMLElement
+  if (!target) return
+
+  // 问 AI 按钮
+  const askBtn = target.closest<HTMLElement>('button.ask-btn')
+  if (askBtn) {
+    evt.preventDefault()
+    const query = askBtn.dataset.askQuery || ''
+    if (query) {
+      // 直接把问题发给 AI，而不是塞进输入框——学生点了就等回复
+      onChatSend(query)
+    }
+    return
+  }
+
+  // 跨章跳转
+  const refA = target.closest<HTMLElement>('a.case-ref')
+  if (refA) {
+    evt.preventDefault()
+    const refId = refA.dataset.caseRef
+    if (refId) {
+      router.push(`/case/${refId}`)
+    }
+  }
+}
+
+/** 前置 / 后继 / 相关 案例信息，用于顶部导航条 */
+const prevCase = computed(() => {
+  const id = caseDef.value?.relatedCases?.prev
+  return id ? getCaseById(id) : undefined
+})
+const nextCase = computed(() => {
+  const id = caseDef.value?.relatedCases?.next
+  return id ? getCaseById(id) : undefined
+})
+const seeAlsoCases = computed(() => {
+  const ids = caseDef.value?.relatedCases?.seeAlso ?? []
+  return ids.map((id) => getCaseById(id)).filter((c): c is NonNullable<typeof c> => !!c)
+})
+
 // 参数面板展开
 const showExtraParams = ref(false)
 const mainParams = computed(() => caseDef.value?.params.slice(0, 4) ?? [])
@@ -355,6 +402,57 @@ onUnmounted(() => window.removeEventListener('keydown', onKeydown))
             />
           </div>
 
+          <!-- 跨章导航条：给学生一个 \"在时间线上的位置感\" -->
+          <div
+            v-if="prevCase || nextCase || seeAlsoCases.length > 0"
+            class="mb-6 border border-border-light bg-panel"
+          >
+            <div class="flex items-stretch divide-x divide-border-light text-[12px]">
+              <!-- 前置 -->
+              <button
+                v-if="prevCase"
+                @click="router.push(`/case/${prevCase.id}`)"
+                class="flex-1 text-left px-3 py-2 hover:bg-base transition-colors"
+                :title="'回顾前置案例：' + prevCase.title"
+              >
+                <div class="text-[10px] text-text-muted uppercase tracking-wider mb-0.5">
+                  ← 前置案例（{{ prevCase.year }}）
+                </div>
+                <div class="text-text-main font-semibold truncate">{{ prevCase.title }}</div>
+                <div class="text-text-muted text-[11px] truncate">{{ prevCase.subtitle }}</div>
+              </button>
+              <!-- 后继 -->
+              <button
+                v-if="nextCase"
+                @click="router.push(`/case/${nextCase.id}`)"
+                class="flex-1 text-right px-3 py-2 hover:bg-base transition-colors"
+                :title="'进入下一章：' + nextCase.title"
+              >
+                <div class="text-[10px] text-text-muted uppercase tracking-wider mb-0.5">
+                  下一章（{{ nextCase.year }}） →
+                </div>
+                <div class="text-text-main font-semibold truncate">{{ nextCase.title }}</div>
+                <div class="text-text-muted text-[11px] truncate">{{ nextCase.subtitle }}</div>
+              </button>
+            </div>
+            <!-- See also -->
+            <div
+              v-if="seeAlsoCases.length > 0"
+              class="border-t border-border-light px-3 py-1.5 flex items-center gap-2 flex-wrap"
+            >
+              <span class="text-[10px] font-mono text-text-muted uppercase tracking-wider">相关</span>
+              <button
+                v-for="c in seeAlsoCases" :key="c.id"
+                @click="router.push(`/case/${c.id}`)"
+                class="text-[11px] px-2 py-0.5 border border-border-light text-text-muted
+                       hover:text-text-main hover:border-border-dark"
+                :title="c.subtitle"
+              >
+                {{ c.title }} ({{ c.year }})
+              </button>
+            </div>
+          </div>
+
           <!-- 遍历五段式内容 -->
           <template v-for="(step, idx) in caseDef.steps" :key="idx">
 
@@ -371,7 +469,7 @@ onUnmounted(() => window.removeEventListener('keydown', onKeydown))
 
             <!-- 步骤内容 (Markdown) -->
             <div
-              class="text-[14px] text-text-muted leading-relaxed
+              class="case-content text-[14px] text-text-muted leading-relaxed
                      [&_h3]:text-text-main [&_h3]:font-semibold [&_h3]:text-[14px] [&_h3]:mt-5 [&_h3]:mb-2
                      [&_h4]:text-text-main [&_h4]:font-semibold [&_h4]:text-[13px] [&_h4]:mt-4 [&_h4]:mb-1
                      [&_p]:mb-3 [&_ul]:list-disc [&_ul]:pl-5 [&_ul]:mb-3
@@ -382,6 +480,7 @@ onUnmounted(() => window.removeEventListener('keydown', onKeydown))
                      [&_code]:font-mono [&_code]:text-[12px] [&_code]:bg-panel [&_code]:px-1
                      [&_blockquote]:border-l-[3px] [&_blockquote]:border-l-border-dark
                      [&_blockquote]:pl-4 [&_blockquote]:italic [&_blockquote]:text-text-muted [&_blockquote]:my-3"
+              @click="onContentClick"
               v-html="renderStep(step.content)"
             ></div>
 

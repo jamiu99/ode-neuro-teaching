@@ -92,6 +92,23 @@ export interface Preset {
   initials?: Record<string, number>
 }
 
+/**
+ * 相关案例引用，用于头部导航条与文中回顾链接。
+ * 每项都是一个已注册的 case id。
+ */
+export interface RelatedCases {
+  /** 本案例的直接前置（回顾用） */
+  prev?: string
+  /** 本案例的直接后继（预告用） */
+  next?: string
+  /**
+   * 其它"学过会更好理解"的案例（松散关系）。
+   * 例如 Epileptor 虽然直接前置是 coupling-sync，但它强依赖
+   * Hindmarsh-Rose 的快-慢分解思想，可以把 'hindmarsh-rose' 写进来。
+   */
+  seeAlso?: string[]
+}
+
 /** 完整的案例定义 —— 每个案例文件导出一个这个类型的对象 */
 export interface CaseDefinition {
   /** 唯一标识符，用于路由和 prompt 文件名 */
@@ -103,6 +120,12 @@ export interface CaseDefinition {
   difficulty: number
   description: string
   mathTopics: string[]
+
+  /**
+   * 相关案例——用于显示顶部"前置 / 后继 / 相关"导航条。
+   * 可选，但建议每个案例都填，学生独立进入时能快速找到上下文。
+   */
+  relatedCases?: RelatedCases
 
   /** 封面图路径（相对于 public/） */
   coverImage?: string

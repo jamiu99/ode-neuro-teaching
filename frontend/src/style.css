@@ -53,3 +53,49 @@ body {
 ::-webkit-scrollbar-thumb:hover {
   background: var(--text-muted);
 }
+
+/* ============================================
+ * 案例正文内的交互元素
+ * ============================================ */
+
+/* 跨章链接 —— 类似教科书的"见 §1.2"但可点击 */
+.case-content a.case-ref {
+  display: inline;
+  color: var(--text-main);
+  border-bottom: 1px dotted var(--text-muted);
+  text-decoration: none;
+  cursor: pointer;
+  padding: 0 1px;
+}
+.case-content a.case-ref:hover {
+  background: var(--panel-bg);
+  border-bottom-color: var(--text-main);
+  border-bottom-style: solid;
+}
+
+/* 问 AI 小按钮 —— 内联出现，不打断阅读节奏 */
+.case-content button.ask-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  vertical-align: baseline;
+  font-size: 11px;
+  line-height: 1.1;
+  padding: 1px 6px;
+  margin: 0 2px;
+  border: 1px solid var(--border-light);
+  background: var(--panel-bg);
+  color: var(--text-muted);
+  cursor: pointer;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  transition: all 0.15s ease;
+}
+.case-content button.ask-btn:hover {
+  border-color: var(--text-main);
+  color: var(--text-main);
+  background: var(--bg-base);
+}
+.case-content button.ask-btn:active {
+  background: var(--text-main);
+  color: var(--bg-base);
+}

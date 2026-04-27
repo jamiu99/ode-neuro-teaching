@@ -33,6 +33,21 @@ const registry: CaseDefinition[] = [
   epileptor,
 ]
 
+/**
+ * 在注册表加载完成后，自动为每个案例计算 prev / next（基于顺序）。
+ * 这样案例文件里就只需要写 seeAlso（跨越主线的松散联想）。
+ */
+for (let i = 0; i < registry.length; i++) {
+  const c = registry[i]
+  if (!c.relatedCases) c.relatedCases = {}
+  if (c.relatedCases.prev === undefined && i > 0) {
+    c.relatedCases.prev = registry[i - 1].id
+  }
+  if (c.relatedCases.next === undefined && i < registry.length - 1) {
+    c.relatedCases.next = registry[i + 1].id
+  }
+}
+
 /** 获取全部案例列表 */
 export function getAllCases(): CaseDefinition[] {
   return registry
@@ -43,4 +58,12 @@ export function getCaseById(id: string): CaseDefinition | undefined {
   return registry.find((c) => c.id === id)
 }
 
-export type { CaseDefinition, ParamConfig, InitialConfig, VisualizationConfig, GuideStep, Preset } from './types'
+export type {
+  CaseDefinition,
+  ParamConfig,
+  InitialConfig,
+  VisualizationConfig,
+  GuideStep,
+  Preset,
+  RelatedCases,
+} from './types'
