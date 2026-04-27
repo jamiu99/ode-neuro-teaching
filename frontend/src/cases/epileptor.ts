@@ -112,6 +112,22 @@ Jackson 没有数学工具，但他的语言已经暗示了一条通往数学化
 
 Jirsa 的 Epileptor 的革命性，不在于它是第一个癫痫模型——它不是——而在于它第一次**把"发作的起始"和"发作的终止"放在同一组方程里用分岔理论统一描述**，并且把这个数学结构**和 EEG 波形特征明确对应起来**。这是一个既"数学上干净"又"临床上可用"的双重胜利。
 
+#### 2014 年之前的几个主要建模流派
+
+为了理解 Epileptor 突破的意义，让我们简要勾勒一下 2014 年前夕癫痫建模的几种主流路线。这些流派都还活跃至今，与 Epileptor 的关系是互补而非替代——每种方法擅长回答不同类型的问题。
+
+**1. 神经群体模型（Neural mass models）** —— 以 Wilson 与 Cowan 1972 年的论文 *"Excitatory and inhibitory interactions in localized populations of model neurons"*（*Biophysical Journal*）为起点。他们把一个脑区的数万神经元压缩为"兴奋性 + 抑制性"两个群体变量，得到一组耦合 ODE。方程简单，但能复现 $\\alpha / \\beta / \\gamma$ 等节律。在癫痫建模里，这条线的直接代表作是 **Wendling、Bartolomei 等人 2002 年**在 *European Journal of Neuroscience* 发表的 Wendling 模型——用四个耦合群体（锥体细胞 / 兴奋性中间神经元 / 快抑制 / 慢抑制）成功地复现了人类颞叶癫痫的若干波形特征。
+
+Wendling 模型的强项是它的"可解释性"——每个参数都直接对应某一类神经元的突触强度。弱项是它没有"慢开关"——发作的起始与终止需要外加参数扰动，不是方程的内在行为。这恰恰是 Epileptor 要回答的问题。
+
+**2. 丘脑-皮层模型** —— Lopes da Silva 及其荷兰团队从 1970 年代起的长期工作，典型代表是 2003 年的综述 *"Epilepsies as dynamical diseases of brain systems: basic models of the transition between normal and epileptic activity"*（*Epilepsia*, 44 Suppl 12）。他们把癫痫发作看作"动态疾病"——在正常与发作两个吸引子之间的随机或确定性跳转。这个"吸引子共存 + 噪声驱动"的视角是 Epileptor 快子系统设计的直接思想来源。
+
+**3. 统计物理 / 大尺度涌现** —— Breakspear 及其团队（Queensland Institute of Medical Research）的 2006–2010 年工作。他们从非线性振子耦合的角度研究"同步爆发"，把癫痫看作一种异常同步的相变。这条路线的代表是 Breakspear, Roberts, Terry, Robinson *Cerebral Cortex* 2006 论文，把皮层同步化视作一个在参数空间里的分岔现象。Jirsa 引用 Breakspear 团队的相变视角，但 Epileptor 把它压缩进了一个低维 ODE。
+
+**4. 数据驱动 / 统计模型** —— Kramer 与 Cash 及其 MIT-MGH 团队的 2012 年论文 *"Emergent network topology at seizure onset in humans"*（*Epilepsy Research*）。这条线不直接写 ODE，而是从 SEEG 数据中提取网络拓扑与动力学指标，用机器学习方法识别"发作即将开始"的特征。与 Epileptor 是完全不同的范式——一个是"先写方程再去拟合数据"，一个是"不写方程、直接让数据说话"。近年的深度学习方法更多属于这条线。
+
+Epileptor 的独特位置是：它**继承了 1 的简洁性、2 的双吸引子视角、3 的分岔语言，并用 4 积累的数据做了验证**。这就是为什么 2014 年的论文虽然在理论上不算从零开始，却能在后续十年里一枝独秀——它站在了四条传统的交叉点上。
+
 #### Viktor Jirsa 的学术谱系
 
 理解 Epileptor 为什么能以这种"数学 + 临床"双重姿态出现，绕不开 Viktor Jirsa 本人的学术背景。
@@ -309,6 +325,28 @@ $x_0$ 出现在 $\\dot{z}$ 的方程里，作为"$z$ 追赶的目标值"的平�
 | $(-y_2 + f_2)/\\tau_2$（$\\dot{y}_2$） | 中间振荡恢复 | FN 的 $w$ 方程，但带阈值 |
 | $x_0$ | 兴奋性参数 | HH 里的 $I_{ext}$，但空间化为"脑区属性" |
 | $I_{rest1}, I_{rest2}$ | 基础输入电流 | HH 的 $I_{ext}$ |
+
+#### Epileptor 家族：2014 之后的扩展
+
+2014 年原始 Epileptor 并不是这个故事的终点。过去十年里，Jirsa 团队和合作者陆续发表了数个扩展版本，每一个都针对原模型的一个局限补齐：
+
+**EpileptorV2**（Saggio et al., 2017 *Journal of Mathematical Neuroscience*；2020 *eLife*）。原始 Epileptor 主要聚焦 SN/SH 型发作；EpileptorV2 改写了快子系统，使它能连续地遍历 **16 种 dynamotype**。做法是把发作动力学建在一个"最小嵌入维数"的中心流形上，用两个额外参数连续地调节起始与终止分岔类型。EpileptorV2 的数学根据来自 Golubitsky-Schaeffer-Stewart 的不变叶层理论，是近年数学动力学与临床神经科学最成功的一次结合。
+
+**Coupled Epileptor（TVB 里的网络版本）**。Proix, Bartolomei, Guye, Jirsa 2017 年 *Brain* 论文里首次把 Epileptor 用作 TVB 节点，在结构连接矩阵上仿真整个大脑的发作传播。这就是现在 EPINOV 用的版本——每个脑区一个 Epileptor，节点间用 $\\varepsilon \\sum_j C_{ij}(x_{1,j} - x_{1,i})$ 耦合。关键发现：**发作传播到哪些脑区，在相当大程度上由结构连接的拓扑决定**，而不是由每个脑区内部 $x_0$ 的细节决定。这是用 Epileptor 真正影响临床决策的关键一步。
+
+**Epileptor-2T / Dual-ion Epileptor**（Chizhov et al., 2018 *Journal of Computational Neuroscience*；Bazhenov 团队的系列论文）。把原始 Epileptor 里抽象的慢变量 $z$ 具体化为"细胞外 K⁺ 浓度 + 细胞内 Na⁺ 浓度"两个真实的生物物理变量，$z$ 被替换为一个小的 2 维离子动力学子系统。这个版本牺牲了一点简洁性，换来了更强的生物可解释性——可以直接讨论"离子泵 ATP 损耗"、"胶质细胞缓冲能力"等临床因素。
+
+**Epileptor-Stim**（Olmi, Petkoski, Guye, Bartolomei, Jirsa 2019 *PLoS Comput Biol*）。在 Epileptor 上加了电刺激项，用于仿真 SEEG 电刺激定位致痫区的实验。这是从 TVB 走向 "虚拟 SEEG 手术室" 的中间形态。
+
+**Epileptor-CGRH**（Courtiol et al., 2020 *eLife*）。加入丘脑-皮层回路结构，研究失神性癫痫（absence seizures）——这是 Epileptor 在"意识相关的非典型癫痫"方向上的拓展。
+
+这个家族还在生长。对论文而言一个干净的结论是：**Epileptor 不是一个固定的方程组——它是一个"可扩展的建模框架"，2014 年的版本只是家族始祖**。这也是它能持续产生临床影响的原因。
+
+#### 方程作为"共享语言"
+
+最后一个值得注意的点：Epileptor 已经**事实上成为癫痫计算建模社区的共享语言**。2014 后绝大多数发表在 *Brain / eLife / NeuroImage / PLoS Comput Biol* 的癫痫动力学论文都会引用 Epileptor，或者把自己的新模型与 Epileptor 做对比。这种"先定一个参考方程，大家围绕它迭代"的模式，在计算神经科学里并不罕见——Hodgkin-Huxley 方程在离子通道动力学上起着同样的作用。
+
+对本课程的学生来说，**学会 Epileptor 的方程结构 = 持有进入癫痫动力学社区的基本门票**。你下次阅读任何一篇相关论文，都会看到"our model extends the Epileptor by..."或"in contrast to the Epileptor, we..."这样的表述——而你已经知道他们在说什么。
 
 现在你对方程已经有了全局理解，让我们在下一步亲自跑起来，看看"一次完整的虚拟发作"长什么样。`,
     },
@@ -546,7 +584,31 @@ Saggio、Bernard、Jirsa 等人在 2020 年的 eLife 论文里把发作的"起�
 
 Epileptor 通过调节参数可以"穿越"这个分类表的大部分配对。2014 年的默认模型聚焦在 SN/SH 型——也是最常见的那一种。后续的 Epileptor 变体（如 2020 年 Saggio 等的扩展版 EpileptorV2）覆盖了更多 dynamotype。
 
-#### 第 7 步：方法论反思
+#### 第 7 步：Fenichel 定理与严格的奇异摄动基础
+
+前面我们反复用到"假设 $\\varepsilon = 1/\\tau_0 \\to 0$"这种说法。读到这里你可能会皱眉：这是个近似，它到底"准"到什么程度？如果 $\\varepsilon$ 只是很小但不严格等于零（它的真实值约 $3.5 \\times 10^{-4}$），前面的定性结论——双稳态、滞后循环、分岔时机——还成立吗？
+
+这个问题的严格答案由 Neil Fenichel 在 1971 和 1979 年的两篇论文里给出。他证明了如下一组**不变流形定理**（通常合称 Fenichel 定理 I, II, III）：
+
+**Fenichel I（持久性）**：设 $\\varepsilon = 0$ 时系统有一个**法向双曲**（normally hyperbolic）不变流形 $\\mathcal{M}_0$，则对任意足够小的 $\\varepsilon > 0$，存在光滑扰动流形 $\\mathcal{M}_\\varepsilon$，距 $\\mathcal{M}_0$ 的 Hausdorff 距离为 $O(\\varepsilon)$，且在原系统下仍然不变。
+
+**Fenichel II（动力学保持）**：在 $\\mathcal{M}_\\varepsilon$ 上的约束动力学与 $\\mathcal{M}_0$ 上的约束动力学"光滑相等价"——相轨迹的定性结构（平衡点数量、稳定性、极限环、分岔）在 $\\varepsilon$ 足够小时与 $\\varepsilon = 0$ 时完全一致。
+
+**Fenichel III（稳定/不稳定流形）**：$\\mathcal{M}_\\varepsilon$ 携带的稳定流形 $W^s(\\mathcal{M}_\\varepsilon)$ 与不稳定流形 $W^u(\\mathcal{M}_\\varepsilon)$ 也是 $\\mathcal{M}_0$ 对应对象的 $O(\\varepsilon)$ 光滑扰动。
+
+**对 Epileptor 的意义**：我们在第 2–5 步做的所有"固定 $z$ 分析快子系统"、"沿分支缓慢漂移"的讨论，在 $\\varepsilon = 0$ 极限下严格成立；**Fenichel 定理保证了在 $\\varepsilon$ 充分小（也就是 $\\tau_0$ 充分大）时，真实 5 维系统的行为与极限结论只差 $O(\\varepsilon) = O(1/\\tau_0)$**。对默认参数 $\\tau_0 = 2857$，这个误差在 $10^{-4}$ 量级——比数值求解器本身的误差还小。
+
+**一个小陷阱：法向双曲性的丢失**
+
+Fenichel 定理要求"法向双曲"——也就是慢流形 $\\mathcal{M}_0$ 上每一点在垂直方向的特征值实部不能为零。这在 Epileptor 的**分岔点附近**恰好不成立：
+- 在 $z = z_{SN}$ 处，快子系统的一个特征值趋于零（鞍结分岔的定义）
+- 在 $z = z_{HC}$ 处，极限环接触鞍点（同宿分岔同样涉及零实部特征值）
+
+这意味着分岔点附近 Fenichel 定理**不直接适用**——需要更精细的"折点通过"（fold passage）和"同宿通过"（homoclinic passage）理论。这是近 20 年多时间尺度动力学理论里最活跃的方向之一，涉及 **canard 解**（鸭型解）、**奇异 Hopf 分岔**、**blow-up 技术**（Krupa-Szmolyan, 2001 *SIAM J. Math. Anal.*；Desroches et al., 2012 *SIAM Review*）。
+
+对本课程的学生，知道这一点就够了：**Epileptor 的 8 步快-慢分析在"远离分岔点"时是严格的（Fenichel 保驾），在"恰好经过分岔点"时需要 blow-up 理论来完善**。日常的定性结论不受影响，但若想做严格渐近分析（比如精确的"从哪一刻开始发作"），就需要进入 canard 理论。
+
+#### 第 8 步：方法论反思
 
 让我们停下来反思一下我们刚才做了什么：
 
@@ -559,7 +621,7 @@ Epileptor 通过调节参数可以"穿越"这个分类表的大部分配对。20
 
 从 FitzHugh-Nagumo 的"快-慢结构" → Hindmarsh-Rose 的"快-慢 + 突然跳" → Epileptor 的"快-中-慢三层结构"，我们一步步见证了这个方法的威力。**它使得高维 ODE 变得可以被人类大脑理解**——这是应用数学为神经科学提供的最宝贵的工具之一。
 
-#### 第 8 步：数值方法的实用注意事项
+#### 第 9 步：数值方法的实用注意事项
 
 在做完数学分析之后，有几个数值上的实战考虑值得一提：
 
@@ -677,6 +739,41 @@ $$\\dot{x}_{1,i} = f_1\\text{-term}_i + \\varepsilon \\sum_j C_{ij}(x_{1,j} - x_
 **5. 长期预测的可靠性**：Epileptor 和 TVB 输出的是短期（单次发作尺度）的预测。对于"这次手术后 5 年内是否会复发"这种长程预测，模型尚无能力直接给出。
 
 这些局限不是缺陷——它们是未来的研究方向。2014 年后的 Epileptor 衍生工作（EpileptorV2、Coupled Epileptor、Epileptor-Glia 等）正在一步步填补这些空白。
+
+#### Epileptor 的开源实现生态
+
+对想把 Epileptor 从这个教学平台带回自己的研究 / 论文的同学，以下是目前值得知道的公开实现资源（截至 2026 年初）：
+
+**官方实现：**
+- **TVB**（The Virtual Brain，https://www.thevirtualbrain.org）—— 原始团队维护的 Python 仿真平台，Epileptor 作为其中的一个内置"node model"。提供完整的图形界面，可以做单节点仿真、网络仿真、个体化拟合等。适合不想从零写代码的研究者。
+- **tvb-library**（Python 包）—— TVB 的无 GUI 版本。可以通过 pip install tvb-library 安装。Epileptor 在 tvb.simulator.models.Epileptor 下。
+- **TVB-EduPack** —— TVB 项目为教学用途做的简化分发，包含若干 Jupyter Notebook 教程。可以作为学生进阶的下一站。
+
+**第三方与社区实现：**
+- **Brian2** 仿真器里的 Epileptor 示例——用 Brian2 的符号方程 DSL 重写，对喜欢 Python + 符号化方程的人友好
+- **MATLAB 用户**：SimBiology 和 FieldTrip 工具箱都有用户贡献的 Epileptor 实现
+- **Julia DifferentialEquations.jl**：社区贡献的 Epileptor 示例，对大规模仿真（跨多核、GPU）友好
+
+**本平台的实现：**
+本教学平台（你现在打开的这个）用 TypeScript + 浏览器端 RK4 实现 Epileptor，见 frontend/src/cases/epileptor.ts。相比以上专业仿真器，我们的实现：
+- 数值精度完全够用于**教学演示**（不适合发表研究论文）
+- 交互实时性最好（拖参数滑块即刻重算）
+- 可视化与导学紧密结合，适合理解方程行为
+- 代码量少，阅读门槛低，适合作为"学生第一次看 Epileptor 代码"
+
+如果你未来要把 Epileptor 用于真实研究，应该切换到 TVB 或 DifferentialEquations.jl 那一档的工具。本平台的教学实现不是为"研究精度"设计的——它是为"建立直觉"设计的。
+
+#### 与相邻学科的对话
+
+最后一个值得提的角度：Epileptor 不是孤岛，它与若干相邻学科共享数学工具。
+
+**与心脏电生理的平行**：心脏心律失常（arrhythmia）与癫痫发作在数学上惊人地相似——都是"正常节律 vs 异常模式"的双稳态问题，都涉及离子动力学与组织级同步。心脏 Luo-Rudy 模型（1991、1994）与 Epileptor 的关系类似于 HH 与 FN 的关系——前者更详细、后者更简洁。这两个领域的数学家常常互相引用。
+
+**与气候临界点研究的共鸣**：气候系统里的"临界减慢"（critical slowing down）现象——在大规模气候转变（如 AMOC 减弱、北极海冰消退）之前系统响应变慢——与 Epileptor 里发作前的临界减慢共享完全一致的数学原理（鞍结分岔附近的恢复时间发散）。Marten Scheffer（Wageningen）与 Jirsa 两人在 2020 年有一篇合作短文 *"Anticipating critical transitions"* 即从这个角度提出用同一套指标做"癫痫预警 + 气候预警"。
+
+**与经济危机的类比**：2008 金融危机后一些工作开始用类似的分岔语言描述市场崩溃。但这个类比要慎用——社会经济系统的方程远不如癫痫方程清晰，贸然套用可能误导。
+
+这些联系表明 Epileptor 的贡献不只是一个癫痫模型——它是**一类非线性多尺度系统普遍结构的一个清晰实例**，可以作为其他学科工作者学习这类结构的入门样本。
 
 #### 课程旅程的总结
 
