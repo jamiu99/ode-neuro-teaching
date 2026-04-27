@@ -1,0 +1,33 @@
+# === 构建产物 ===
+frontend/dist/
+frontend/node_modules/
+scripts/node_modules/
+backend/.venv/
+backend/__pycache__/
+**/__pycache__/
+*.pyc
+
+# === 编辑器 ===
+.vscode/
+.idea/
+*.swp
+.DS_Store
+
+# === 环境变量（严禁入库）===
+.env
+.env.*
+!.env.example
+
+# === 日志与临时 ===
+*.log
+.cache/
+.tmp/
+
+# === 大体量素材：只忽略正在迭代中的临时输出 ===
+# 注意：output/ 下已有的 cases/ 和 hero/ 是正式成果，要入库
+# 只忽略明确的草稿目录
+output/_drafts/
+output/_tmp/
+
+# === 诊断性文件 ===
+*.tsbuildinfo
