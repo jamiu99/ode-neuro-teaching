@@ -229,7 +229,7 @@ watch(
 </script>
 
 <template>
-  <div ref="containerRef" class="w-full h-full min-h-[300px]">
+  <div ref="containerRef" data-d3-chart class="w-full h-full min-h-[300px]">
     <svg ref="svgRef"></svg>
   </div>
 </template>

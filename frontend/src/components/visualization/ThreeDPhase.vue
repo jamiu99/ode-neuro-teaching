@@ -95,5 +95,5 @@ watch(() => props.data, render, { deep: true })
 </script>
 
 <template>
-  <div ref="chartRef" class="w-full h-full min-h-[300px]"></div>
+  <div ref="chartRef" data-plotly-chart class="w-full h-full min-h-[300px]"></div>
 </template>

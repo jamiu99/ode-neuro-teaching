@@ -13,6 +13,7 @@ import ChartBlock from '../components/visualization/ChartBlock.vue'
 import ChatPanel from '../components/ai/ChatPanel.vue'
 import type { ChatMessage } from '../components/ai/ChatPanel.vue'
 import { useHashSync } from '../composables/useHashSync'
+import { solveResultToCSV, downloadText, nowTag, slugify } from '../utils/exporters'
 
 const route = useRoute()
 const router = useRouter()
@@ -129,6 +130,54 @@ async function onShare() {
   if (ok) {
     shareCopied.value = true
     setTimeout(() => { shareCopied.value = false }, 1500)
+  }
+}
+
+// 导出当前轨迹为 CSV
+function onExportCSV() {
+  if (!solveResult.value || !caseDef.value) return
+  const csv = solveResultToCSV(solveResult.value, caseDef.value.visualization.timeSeriesLabels)
+  const fname = `${slugify(caseDef.value.id)}-${nowTag()}.csv`
+  downloadText(csv, fname, 'text/csv;charset=utf-8')
+}
+
+// 导出所有图表为 PNG（用 Plotly 原生能力，非 Plotly 图表要手工实现）
+async function onExportPNG() {
+  if (!caseDef.value) return
+  // 动态 import plotly 避免循环依赖
+  const Plotly = (await import('plotly.js-dist-min')).default
+  const slug = slugify(caseDef.value.id)
+  const tag = nowTag()
+
+  // 找到页面上所有 Plotly 容器（TimeSeries 与 ThreeDPhase）
+  const nodes = document.querySelectorAll<HTMLDivElement>('[data-plotly-chart]')
+  let idx = 0
+  for (const node of nodes) {
+    try {
+      await Plotly.downloadImage(node, {
+        format: 'png',
+        filename: `${slug}-chart-${++idx}-${tag}`,
+        height: 600,
+        width: 1000,
+      })
+    } catch {
+      // 容器可能还没初始化，跳过
+    }
+  }
+
+  // D3 相平面：直接导 SVG
+  const svgs = document.querySelectorAll<SVGSVGElement>('[data-d3-chart] svg')
+  for (const svg of svgs) {
+    const source = new XMLSerializer().serializeToString(svg)
+    const blob = new Blob([source], { type: 'image/svg+xml;charset=utf-8' })
+    const url = URL.createObjectURL(blob)
+    const a = document.createElement('a')
+    a.href = url
+    a.download = `${slug}-phase-${++idx}-${tag}.svg`
+    document.body.appendChild(a)
+    a.click()
+    document.body.removeChild(a)
+    URL.revokeObjectURL(url)
   }
 }
 
@@ -281,9 +330,25 @@ onUnmounted(() => window.removeEventListener('keydown', onKeydown))
                     {{ showExtraParams ? '收起' : '更多参数' }}
                   </button>
                   <button
+                    @click="onExportCSV"
+                    :title="'把当前轨迹导出为 CSV'"
+                    class="ml-auto text-[10px] uppercase tracking-wider border border-border-light px-1.5 py-0.5
+                           text-text-muted hover:text-text-main hover:border-border-dark"
+                  >
+                    导出 CSV
+                  </button>
+                  <button
+                    @click="onExportPNG"
+                    :title="'把所有图表导出为 PNG / SVG'"
+                    class="text-[10px] uppercase tracking-wider border border-border-light px-1.5 py-0.5
+                           text-text-muted hover:text-text-main hover:border-border-dark"
+                  >
+                    导出图
+                  </button>
+                  <button
                     @click="onShare"
                     :title="'复制包含当前参数的分享链接'"
-                    class="ml-auto text-[10px] uppercase tracking-wider border border-border-light px-1.5 py-0.5
+                    class="text-[10px] uppercase tracking-wider border border-border-light px-1.5 py-0.5
                            text-text-muted hover:text-text-main hover:border-border-dark"
                   >
                     {{ shareCopied ? '已复制' : '分享链接' }}
