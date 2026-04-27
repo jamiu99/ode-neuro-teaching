@@ -13,7 +13,11 @@ import ChartBlock from '../components/visualization/ChartBlock.vue'
 import ChatPanel from '../components/ai/ChatPanel.vue'
 import type { ChatMessage } from '../components/ai/ChatPanel.vue'
 import { useHashSync } from '../composables/useHashSync'
-import { solveResultToCSV, downloadText, nowTag, slugify } from '../utils/exporters'
+import {
+  solveResultToCSV, downloadText, nowTag, slugify,
+  sessionToMarkdown, computeSolutionStats, estimateSpikeCount,
+  type SessionSnapshot,
+} from '../utils/exporters'
 
 const route = useRoute()
 const router = useRouter()
@@ -146,6 +150,44 @@ function onExportCSV() {
   const csv = solveResultToCSV(solveResult.value, caseDef.value.visualization.timeSeriesLabels)
   const fname = `${slugify(caseDef.value.id)}-${nowTag()}.csv`
   downloadText(csv, fname, 'text/csv;charset=utf-8')
+}
+
+// 学生反思笔记
+const notes = ref('')
+watch(caseId, () => { notes.value = '' })
+
+// 导出完整会话为 markdown
+function onExportSession() {
+  if (!caseDef.value || !solveResult.value) return
+  const labels = caseDef.value.visualization.timeSeriesLabels
+  const stats = computeSolutionStats(solveResult.value, labels)
+  const spikeCount = estimateSpikeCount(solveResult.value)
+  const activePreset = activePresetId.value
+  const presetDef = activePreset
+    ? caseDef.value.presets?.find((p) => p.id === activePreset)
+    : undefined
+
+  const snapshot: SessionSnapshot = {
+    caseId: caseDef.value.id,
+    caseTitle: caseDef.value.title,
+    caseYear: caseDef.value.year,
+    caseDimension: caseDef.value.dimension,
+    solverMethod: solverMethod.value,
+    solverDt: caseDef.value.solveConfig.dt * dtScale.value,
+    params: { ...params },
+    initials: { ...initials },
+    activePreset,
+    activePresetLabel: presetDef?.label,
+    solutionStats: stats,
+    spikeCount,
+    chat: chatMessages.value.map((m) => ({ role: m.role, content: m.content })),
+    notes: notes.value,
+    shareUrl: location.href,
+  }
+
+  const md = sessionToMarkdown(snapshot)
+  const fname = `${slugify(caseDef.value.id)}-session-${nowTag()}.md`
+  downloadText(md, fname, 'text/markdown;charset=utf-8')
 }
 
 // 导出所有图表为 PNG（用 Plotly 原生能力，非 Plotly 图表要手工实现）
@@ -360,6 +402,14 @@ onUnmounted(() => window.removeEventListener('keydown', onKeydown))
                   >
                     {{ shareCopied ? '已复制' : '分享链接' }}
                   </button>
+                  <button
+                    @click="onExportSession"
+                    :title="'打包当前参数 / 轨迹摘要 / AI 对话 / 笔记为 Markdown'"
+                    class="text-[10px] uppercase tracking-wider border border-border-light px-1.5 py-0.5
+                           text-text-muted hover:text-text-main hover:border-border-dark"
+                  >
+                    导出会话
+                  </button>
                 </div>
 
                 <!-- 参数预设徽章 -->
@@ -495,6 +545,23 @@ onUnmounted(() => window.removeEventListener('keydown', onKeydown))
                   <ThreeDPhase :data="solveResult" :labels="caseDef.visualization.threeDPhase.labels" />
                 </template>
               </ChartBlock>
+
+              <!-- 学生反思笔记 -->
+              <div class="my-4 border border-border-light">
+                <div class="flex items-center justify-between px-3 py-1.5 border-b border-border-light bg-panel">
+                  <span class="text-[11px] font-mono text-text-muted uppercase tracking-wider">我的笔记</span>
+                  <span class="text-[10px] text-text-muted">
+                    会随"导出会话"一起打包成 Markdown
+                  </span>
+                </div>
+                <textarea
+                  v-model="notes"
+                  rows="4"
+                  placeholder="记录本次探索的发现、疑问、与前一个案例的对比……"
+                  class="w-full p-3 text-[13px] text-text-main bg-base border-0 outline-none resize-y
+                         placeholder:text-text-muted"
+                ></textarea>
+              </div>
 
             </template>
           </template>
