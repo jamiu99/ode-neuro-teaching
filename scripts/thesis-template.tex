@@ -1,0 +1,133 @@
+% !TEX program = xelatex
+% 本文档由 scripts/build-thesis-pdf.py 自动生成，用 xelatex 编译
+\documentclass[11pt,a4paper,openany]{book}
+
+% ============ 中文字体 ============
+% 让 ctex 从 Windows 字体目录找宋体/黑体/楷体/仿宋
+\usepackage[fontset=windows,UTF8,scheme=chinese,heading=true]{ctex}
+
+% ============ 页面 ============
+\usepackage[a4paper,left=3cm,right=2.5cm,top=2.5cm,bottom=2.5cm,headheight=15pt]{geometry}
+\setlength{\parskip}{6pt}
+\linespread{1.35}
+
+% ============ 常用 ============
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{mathtools}
+% 西文字体用默认 Computer Modern（Latin Modern 编码），不强制设置
+
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage{subcaption}
+
+\usepackage{longtable,booktabs,array}
+\usepackage{tabularx}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\usepackage{makecell}
+
+\usepackage{listings}
+\usepackage{xcolor}
+\definecolor{codebg}{rgb}{0.97,0.97,0.97}
+\definecolor{codeframe}{rgb}{0.85,0.85,0.85}
+\lstset{
+  basicstyle=\ttfamily\footnotesize,
+  backgroundcolor=\color{codebg},
+  frame=single,
+  framesep=3pt,
+  rulecolor=\color{codeframe},
+  breaklines=true,
+  breakatwhitespace=true,
+  columns=flexible,
+  keepspaces=true,
+  showstringspaces=false,
+}
+
+\usepackage[colorlinks=true,
+            linkcolor=black,
+            urlcolor=blue!60!black,
+            citecolor=blue!60!black,
+            pdftitle={$title$},
+            pdfauthor={$author$}]{hyperref}
+
+% pandoc 生成的 Markdown 可能用到的包
+\usepackage{fancyvrb}
+\usepackage{upquote}
+\usepackage{microtype}
+\usepackage{parskip}
+\usepackage{xurl}
+\usepackage{bookmark}
+
+% pandoc 的 tightlist 宏
+\providecommand{\tightlist}{\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+
+% pandoc 新版本用 \pandocbounded 包图片，限制最大高宽；我们简化为透传
+\providecommand{\pandocbounded}[1]{#1}
+
+% pandoc 的行内 `code` 用 \passthrough 保护
+\providecommand{\passthrough}[1]{#1}
+
+% pandoc 表格相关的兜底（longtable 已在上面加载）
+% 我们在 build-thesis-pdf.py 里把 longtable 替换成了 tabularx，这里只留必要的
+\providecommand{\real}[1]{#1}
+
+% 让 pandoc 的图片默认居中、限制最大宽度为 0.8\textwidth
+\makeatletter
+\setkeys{Gin}{width=0.85\linewidth,keepaspectratio}
+\makeatother
+
+% 章节样式（ctex 的默认已经很好，小调整）
+\ctexset{
+  chapter/format = \Huge\bfseries\centering,
+  chapter/name = {第,章},
+  chapter/number = \arabic{chapter},
+  chapter/beforeskip = 1em,
+  chapter/afterskip = 1.5em,
+}
+
+% ============ 元信息 ============
+\title{\bfseries\Huge 整合癫痫神经动力学前沿研究的\\[4pt]常微分方程理论教学范式重构}
+\author{\Large 张晓鹏\\\normalsize 学号：21071424 \quad 指导教师：刘苏雨\\\normalsize 杭州电子科技大学 \ 理学院 \ 数学与应用数学专业}
+\date{\normalsize 2026 年 4 月}
+
+% ============ 开始 ============
+\begin{document}
+
+% 封面
+\begin{titlepage}
+\centering
+\vspace*{3cm}
+{\Huge\bfseries 杭州电子科技大学 \\[6pt] 本科毕业设计（论文）\par}
+
+\vspace{3cm}
+
+{\LARGE\bfseries 整合癫痫神经动力学前沿研究的\\[10pt] 常微分方程理论教学范式重构\par}
+
+\vspace{4cm}
+
+\begin{tabular}{rl}
+\large 学院： & \large 理学院 \\[4pt]
+\large 专业： & \large 数学与应用数学 \\[4pt]
+\large 姓名： & \large 张晓鹏 \\[4pt]
+\large 学号： & \large 21071424 \\[4pt]
+\large 班级： & \large 21073311 \\[4pt]
+\large 指导教师： & \large 刘苏雨 \\
+\end{tabular}
+
+\vspace{\fill}
+
+{\Large 2026 年 4 月 \par}
+
+\end{titlepage}
+
+% 目录
+\pagenumbering{Roman}
+\tableofcontents
+\clearpage
+
+\pagenumbering{arabic}
+\setcounter{page}{1}
+
+$body$
+
+\end{document}
