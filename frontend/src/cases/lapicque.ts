@@ -416,7 +416,7 @@ $$f = \\frac{1}{\\tau \\ln \\frac{V_\\infty - V_{reset}}{V_\\infty - V_{th}}}$$
 
 **预期结果**：在 $I_{ext} = 3.0$（临界值）的极小邻域内，行为发生质的飞跃：2.9 时完全不放电（膜电位趋于稳态），3.1 时开始周期性放电（虽然频率很低）。这不是一个"渐变"，而是一个**突变**。
 
-**深入思考**：在恰好临界的电流值附近，放电间隔趋于无穷大。这在数学上对应 $V_\\infty \\to V_{th}^+$ 时，$\\ln \\frac{V_\\infty - V_{reset}}{V_\\infty - V_{th}} \\to \\infty$。在动力学系统的语言中，这叫做**鞍-结分岔**（saddle-node bifurcation on an invariant circle）——从静止到振荡的过渡。频率在临界点处从零开始以 $\\sqrt{I - I_{rh}}$ 的方式增长，这个特征的平方根标度律（square-root scaling）是鞍-结分岔的标志性特征。我们在 FitzHugh-Nagumo 案例中会详细讲这个。
+**深入思考**：在恰好临界的电流值附近，放电间隔趋于无穷大。这在数学上对应 $V_\\infty \\to V_{th}^+$ 时，$\\ln \\frac{V_\\infty - V_{reset}}{V_\\infty - V_{th}} \\to \\infty$。在动力学系统的语言中，这叫做**鞍-结分岔**（saddle-node bifurcation on an invariant circle）——从静止到振荡的过渡。频率在临界点处从零开始以 $\\sqrt{I - I_{rh}}$ 的方式增长，这个特征的平方根标度律（square-root scaling）是鞍-结分岔的标志性特征。我们在 [[ref:fitzhugh-nagumo|FitzHugh-Nagumo 案例]] 中会详细讲这个。
 
 #### 实验总结：你发现了什么？
 
@@ -437,7 +437,7 @@ $$f = \\frac{1}{\\tau \\ln \\frac{V_\\infty - V_{reset}}{V_\\infty - V_{th}}}$$
 
 这种新方法叫做**定性分析**（qualitative analysis），也叫**几何方法**。它不需要求解方程，只需要分析方程右边函数 $f(V)$ 的形状，就能判断系统的长期行为——平衡点在哪里、是否稳定、轨迹朝哪个方向运动。
 
-为什么要学一种看起来"绕远路"的方法？因为对于后面遇到的非线性方程（Hodgkin-Huxley, FitzHugh-Nagumo, Hindmarsh-Rose...），解析解往往**不存在**——你写不出一个封闭的公式。那时候，定性分析和数值模拟就是我们仅有的工具。而且，定性分析给出的理解往往比一个具体的解析公式更深刻——它告诉你系统的**全局结构**，而不仅仅是某一条特定轨迹。
+为什么要学一种看起来"绕远路"的方法？因为对于后面遇到的非线性方程（[[ref:hodgkin-huxley|Hodgkin-Huxley]]、[[ref:fitzhugh-nagumo|FitzHugh-Nagumo]]、[[ref:hindmarsh-rose|Hindmarsh-Rose]]……），解析解往往**不存在**——你写不出一个封闭的公式。那时候，定性分析和数值模拟就是我们仅有的工具。而且，定性分析给出的理解往往比一个具体的解析公式更深刻——它告诉你系统的**全局结构**，而不仅仅是某一条特定轨迹。
 
 #### 一维自治 ODE 的一般形式
 
@@ -530,7 +530,7 @@ $f(V) = \\frac{-1}{\\tau}(V - V_\\infty)$，其中 $V_\\infty = V_{rest} + R \\c
 
 这对应一个数学定理：**一维连续自治 ODE 不可能产生振荡**（因为轨迹在一维中只能单调变化——要么一直增大，要么一直减小，要么停在平衡点）。
 
-要让振荡**自发涌现**（而不是人为添加规则），我们需要至少**两个维度**——两个耦合的变量。这就是 FitzHugh-Nagumo 模型（2D）要做的事情：用一个快变量（类似膜电位）和一个慢变量（类似恢复过程）的耦合，让系统自然产生**极限环振荡**（limit cycle oscillation）。
+要让振荡**自发涌现**（而不是人为添加规则），我们需要至少**两个维度**——两个耦合的变量。这就是 [[ref:fitzhugh-nagumo|FitzHugh-Nagumo 模型]]（2D）要做的事情：用一个快变量（类似膜电位）和一个慢变量（类似恢复过程）的耦合，让系统自然产生**极限环振荡**（limit cycle oscillation）。
 
 #### 本案例的数学收获总结
 
@@ -619,11 +619,24 @@ Lapicque 模型完全不知道动作电位是怎么产生的。它知道"有一�
 
 #### 下一步：Hodgkin-Huxley (1952)
 
-在下一个案例中，我们将看到 Hodgkin 和 Huxley 如何用电压钳实验数据写出了一个 4 维非线性 ODE 系统。动作电位将不再是一条人为的规则，而是从方程中**自然涌现**的——Na+ 通道的正反馈产生上升支，K+ 通道的延迟激活产生下降支，一切都是离子通道动力学的自然结果。
+在下一个案例 [[ref:hodgkin-huxley|Hodgkin-Huxley (1952)]] 中，我们将看到 Hodgkin 和 Huxley 如何用电压钳实验数据写出了一个 **4 维非线性 ODE 系统**。动作电位将不再是一条人为的规则，而是从方程中**自然涌现**——Na⁺ 通道的正反馈产生上升支，K⁺ 通道的延迟激活产生下降支，一切都是离子通道动力学的自然结果 [[ask:HH 与 Lapicque 的根本区别是什么|HH 比 Lapicque 多了什么]]。
 
 代价是：方程变得**非常复杂**，不再有解析解。我们需要学习新的数学工具——数值方法（Runge-Kutta 算法）来求解它，以及定性分析方法（相平面、零斜线、稳定性分析）来理解它。
 
-**准备好了吗？点击进入下一个案例 --> Hodgkin-Huxley (1952)。**`,
+#### 完整教学路径预告
+
+这是贯穿本教学平台的 8 个案例：
+
+1. **物理背景**（[[ref:physics-background|RC 电路]]）—— 在进入神经元之前，先理解膜作为电容器的物理基础
+2. **本案例 Lapicque (1907)** —— 第一个神经元方程，$1D$ LIF + 阈值重置
+3. [[ref:hodgkin-huxley|Hodgkin-Huxley (1952)]] —— 4D 离子通道模型，动作电位的第一性原理
+4. [[ref:fitzhugh-nagumo|FitzHugh-Nagumo (1961)]] —— 2D 降维，相平面分析的典范
+5. [[ref:hindmarsh-rose|Hindmarsh-Rose (1984)]] —— 3D bursting 原型，引入混沌
+6. [[ref:izhikevich|Izhikevich (2003)]] —— 2D + reset 混合系统，大规模仿真
+7. [[ref:coupling-sync|耦合与同步]] —— 多神经元网络的集体行为
+8. [[ref:epileptor|Epileptor (2014)]] —— 走向临床：脑手术规划的数学基础
+
+**准备好了吗？点击进入下一个案例 → [[ref:hodgkin-huxley|Hodgkin-Huxley (1952)]]**`,
     },
   ],
 }
