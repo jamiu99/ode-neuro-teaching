@@ -7,11 +7,13 @@ backend/__pycache__/
 **/__pycache__/
 *.pyc
 
-# === 编辑器 ===
+# === 编辑器 / IDE ===
 .vscode/
 .idea/
 *.swp
 .DS_Store
+.history/        # VSCode Local History 插件
+.codex           # Codex CLI 工作目录
 
 # === 环境变量（严禁入库）===
 .env
