@@ -31,3 +31,8 @@ output/_tmp/
 
 # === 诊断性文件 ===
 *.tsbuildinfo
+
+# === 论文构建产物（从 md 重新构建即可）===
+thesis/_combined.md
+thesis/figures_docx/
+thesis/*.docx
