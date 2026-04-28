@@ -625,7 +625,7 @@ $$h \\approx 0.8 - n$$
 
 3. **数学解释**：如果两个变量有相似的时间常数、且稳态值满足近似线性关系 $h_\\infty(V) + n_\\infty(V) \\approx \\text{const}$，那么在慢流形上 $h + n \\approx \\text{const}$ 会近似成立。在这个约束下，**知道 $n$ 就等于知道 $h$**。
 
-**关于这个"0.8"**：HH 原文和 FitzHugh 1961 的论文都没有明确写"0.8"这个数字。它是后来的教科书作者用 HH 标准参数数值复算后得出的经验值。更严格的说法是："FitzHugh 1961 年在 *Biophys J* 1: 445 指出 $n+h$ 近似守恒；后人用数值复算得到守恒值约 0.8"。
+**关于这个"0.8"**：$h+n$ 近似守恒这一观察最早出现在 FitzHugh 的**更早一篇**论文——FitzHugh, R. (1960) *"Thresholds and plateaus in the Hodgkin-Huxley nerve equations"*, *J. Gen. Physiol.* 43: 867–896。1961 年 *Biophys. J.* 那篇主要是把这个观察用到 2D 的 BvP 降维里。两篇论文都没有明确写"0.8"这个数字，它是后人用 HH 标准参数数值复算后得到的经验值。教学上说"$h+n \\approx 0.8$ 源自 FitzHugh 1960 的观察，后由数值复算校准"最为严谨。
 
 #### 最终的 2 维系统
 
