@@ -235,6 +235,8 @@ $$E_{ion} = \\frac{RT}{zF} \\ln \\frac{[ion]_o}{[ion]_i}$$
 
 $$E_{ion} \\approx 24 \\cdot \\ln \\frac{[ion]_o}{[ion]_i} \\, \\mathrm{mV}$$
 
+![钾离子的 Nernst 平衡：扩散力（外流）与电场力（内拉）在 $E_K \\approx -85 \\, mV$ 时恰好相抵，净流为零](/images/cases/inline-hh-nernst-equilibrium.png)
+
 代入鱿鱼巨轴突的浓度：
 - $E_K = 24 \\ln(4/140) \\approx -85 \\, mV$（模型中取 $-77$ mV，因实际还受其他因素修正）
 - $E_{Na} = 24 \\ln(440/50) \\approx +52 \\, mV$（模型取 $+50$ mV）
@@ -359,6 +361,8 @@ return 0.1 * (V + 40) / (1 - Math.exp(-(V + 40) / 10))
 本平台的 HH 实现（frontend/src/cases/hodgkin-huxley.ts）就用了这种守卫。类似的守卫 $\\alpha_n$ 在 $V = -55$ 处也需要。
 
 #### 动作电位的编年史：四个变量的交响曲
+
+![动作电位七个时相的完整解剖：$V(t)$ 上的编号 1-7 对应下面三条门控变量曲线 $m(t)$、$h(t)$、$n(t)$ 的同步变化](/images/cases/inline-hh-action-potential-phases.png)
 
 理解了各项后，我们可以"讲述"一次动作电位的完整故事：
 

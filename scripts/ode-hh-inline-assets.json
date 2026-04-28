@@ -1,0 +1,21 @@
+{
+  "art_style": "Minimalist hand-drawn scientific illustration style, black ink on warm cream paper, clean thin pen strokes, educational textbook aesthetic, no color except occasional muted blue or red accent, elegant and simple, resembling a professor's notebook sketch. High contrast, clear labels in handwritten-looking typeface.",
+  "assets": [
+    {
+      "id": "inline-hh-nernst-equilibrium",
+      "category": "cases",
+      "type": "background",
+      "prompt_hint": "A hand-drawn illustration showing the Nernst equilibrium for potassium. Left half of figure: a vertical cross-section of a cell membrane shown as two horizontal lines. Above: outside, with few K+ ions labeled '[K+]_o ≈ 4 mM' (sparse). Below: inside, with many K+ ions labeled '[K+]_i ≈ 140 mM' (dense). Small arrows show K+ diffusing outward through channels (bias of concentration gradient). Right side: same membrane now with '+' signs accumulated outside and '-' signs inside, with a curly double-arrow '⇌' indicating equilibrium where the electrical force pulling K+ back in balances the diffusive force pushing K+ out. Between the two panels, a label: 'E_K = (RT/F) ln([K+]_o / [K+]_i) ≈ -85 mV'. Style: science textbook clarity, clear labels, no clutter.",
+      "dimensions": "1920x1080",
+      "image_size": "2K"
+    },
+    {
+      "id": "inline-hh-action-potential-phases",
+      "category": "cases",
+      "type": "background",
+      "prompt_hint": "A detailed hand-drawn diagram of a single action potential trajectory on a V(t) plot, annotated with 7 phase numbers. The curve: starts flat at V = -65 mV (resting), rises slowly to ~-55 mV (stimulus), then sharply rises with positive feedback to peak at +40 mV (peak), then falls rapidly through 0 mV down to -80 mV (afterhyperpolarization), then slowly returns to -65 mV (recovery). Seven small numbered circles placed along the curve at each phase: 1 resting, 2 stimulus, 3 positive-feedback rise, 4 dual-brake, 5 repolarization, 6 hyperpolarization, 7 recovery. Below the curve, three small sub-plots stacked: m(t), h(t), n(t) showing how each gating variable changes during the same time window, with clear vertical dashed alignment to the phases. Total figure should be wide/landscape. Labels: 'V (mV)', 't (ms)', '+40', '0', '-65', '-80'.",
+      "dimensions": "1920x1200",
+      "image_size": "2K"
+    }
+  ]
+}
