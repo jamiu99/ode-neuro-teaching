@@ -38,5 +38,6 @@ output/_tmp/
 thesis/_combined.md
 thesis/figures_docx/
 thesis/*.docx
+thesis/*.pdf
 thesis/build_pdf/
 thesis/figures_pdf/
