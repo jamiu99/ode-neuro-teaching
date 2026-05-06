@@ -43,3 +43,9 @@ thesis/build_pdf/
 thesis/figures_pdf/
 output/thesis-new/
 thesis/figures/*图*
+
+# === 论文（私人，不公开）===
+thesis/
+docs/毕业论文进度与差距分析.md
+docs/平台v2规划.md
+docs/项目进展与上下文.md
