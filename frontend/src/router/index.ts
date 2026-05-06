@@ -13,6 +13,16 @@ const router = createRouter({
       name: 'case',
       component: () => import('../pages/CasePage.vue'),
     },
+    {
+      path: '/toolbox',
+      name: 'toolbox',
+      component: () => import('../pages/ToolboxPage.vue'),
+    },
+    {
+      path: '/toolbox/:id',
+      name: 'tool-detail',
+      component: () => import('../pages/ToolboxPage.vue'),
+    },
   ],
 })
 

@@ -5,7 +5,7 @@ const cases = getAllCases()
 </script>
 
 <template>
-  <div class="min-h-screen">
+  <div class="h-full overflow-y-auto">
     <!-- Header -->
     <header class="border-b border-border-dark px-8 py-4 flex items-center justify-between">
       <div>
@@ -20,15 +20,16 @@ const cases = getAllCases()
 
     <!-- Hero -->
     <section class="border-b border-border-light">
-      <div class="relative overflow-hidden" style="max-height: 280px">
+      <div class="relative overflow-hidden bg-panel">
         <img
           src="/images/hero-timeline.jpg"
           alt="From Frogs to Brain Surgery"
-          class="w-full object-cover object-center opacity-90"
+          class="w-full opacity-90"
+          style="max-height: 400px; object-fit: contain; object-position: center;"
         />
-        <div class="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-white"></div>
+        <div class="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-white to-transparent"></div>
       </div>
-      <div class="px-8 py-6 max-w-3xl mx-auto text-center -mt-8 relative z-10">
+      <div class="px-8 py-6 max-w-3xl mx-auto text-center">
         <p class="text-[14px] text-text-muted leading-relaxed">
           通过癫痫研究的百年历史，探索神经兴奋性背后的数学。
           <br />
@@ -47,8 +48,8 @@ const cases = getAllCases()
           8 个案例 &middot; 1907 &mdash; 2014 &middot; 从青蛙到手术室
         </h2>
 
-        <!-- Case cards -->
-        <div class="grid grid-cols-4 gap-[1px] bg-border-light">
+        <!-- Case cards - responsive grid -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-[1px] bg-border-light">
           <router-link
             v-for="c in cases"
             :key="c.id"
@@ -56,7 +57,7 @@ const cases = getAllCases()
             class="bg-base hover:bg-panel transition-colors group block"
           >
             <!-- 封面图 -->
-            <div v-if="c.coverImage" class="overflow-hidden" style="height: 140px">
+            <div v-if="c.coverImage" class="overflow-hidden aspect-[16/10]">
               <img
                 :src="c.coverImage"
                 :alt="c.title"

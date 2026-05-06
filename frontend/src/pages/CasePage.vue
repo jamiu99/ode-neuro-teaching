@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, computed, watch, reactive, onMounted, onUnmounted } from 'vue'
+import { ref, computed, watch, reactive, onMounted, onUnmounted, nextTick } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { getCaseById } from '../cases'
 import { solve } from '../solver/rk4'
@@ -26,6 +26,18 @@ const router = useRouter()
 const caseId = computed(() => route.params.id as string)
 const caseDef = computed(() => getCaseById(caseId.value))
 
+const caseReady = ref(false)
+
+watch(caseId, () => {
+  caseReady.value = false
+  solveResult.value = null
+  nextTick(() => {
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => { caseReady.value = true })
+    })
+  })
+}, { immediate: true })
+
 // AI 对话
 const chatMessages = ref<ChatMessage[]>([])
 const chatLoading = ref(false)
@@ -51,7 +63,7 @@ const dtScale = ref(1)
 
 function runSolver() {
   const def = caseDef.value
-  if (!def) return
+  if (!def || !caseReady.value) return
   const system = def.createSystem(params)
   const y0 = def.initialValues.map((iv) => initials[iv.key])
   const dt = def.solveConfig.dt * dtScale.value
@@ -108,7 +120,7 @@ const bifurcationCurrentParam = computed(() => {
   return params[cfg.paramKey]
 })
 
-watch([params, initials], () => { runSolver() }, { deep: true, immediate: true })
+watch([params, initials, caseReady], () => { runSolver() }, { deep: true, immediate: true })
 
 // 渲染导学 Markdown
 function renderStep(content: string): string {
@@ -366,7 +378,16 @@ onUnmounted(() => window.removeEventListener('keydown', onKeydown))
 </script>
 
 <template>
-  <div class="h-screen flex flex-col" v-if="caseDef">
+  <div class="h-full flex flex-col" v-if="caseDef">
+    <!-- Loading -->
+    <div v-if="!caseReady" class="flex-1 flex items-center justify-center">
+      <div class="text-center">
+        <div class="inline-block w-5 h-5 border-2 border-border-light border-t-text-main animate-spin mb-3"></div>
+        <p class="text-[12px] text-text-muted font-mono">正在加载 {{ caseDef.title }} ...</p>
+      </div>
+    </div>
+
+    <template v-else>
     <!-- 顶栏 -->
     <header class="border-b border-border-dark px-4 py-2 flex items-center gap-4 shrink-0">
       <button
@@ -740,5 +761,6 @@ onUnmounted(() => window.removeEventListener('keydown', onKeydown))
       </div>
 
     </div>
+    </template>
   </div>
 </template>
