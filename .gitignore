@@ -41,3 +41,5 @@ thesis/*.docx
 thesis/*.pdf
 thesis/build_pdf/
 thesis/figures_pdf/
+output/thesis-new/
+thesis/figures/*图*
